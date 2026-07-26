@@ -26,7 +26,7 @@ type State = {
   loading: boolean;
 };
 
-const CACHE_KEY = "victory_store_v4"; // bumped — clears pre-migration stale cache
+const CACHE_KEY = "victory_store_v5"; // bumped to clear stale image cache
 const CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes — revalidate in background if older
 
 function readCache(): Omit<State, "loading" | "user"> | null {
@@ -102,12 +102,20 @@ function formatMonthText(dateStr: string) {
   return d.toLocaleDateString("en-GB", { month: "long", year: "numeric" });
 }
 
+function cleanPhotoUrl(url?: string, name?: string): string {
+  if (!url) return "";
+  if (url.includes("i.pravatar.cc")) {
+    return `https://ui-avatars.com/api/?name=${encodeURIComponent(name || "Student")}&background=0a192f&color=ffffff&size=512&font-size=0.33`;
+  }
+  return url;
+}
+
 // Mappers
 function mapAwn(d: any): AwardName { return { id: d.id, name: d.name, description: d.description, color: d.color, subcategories: d.subcategories || [], hasSections: d.has_sections || false }; }
-function mapStu(d: any): Student { return { id: d.id, name: d.name, division: d.division, section: d.section || "", photoUrl: d.photo_url }; }
-function mapAwd(d: any): Award { return { id: d.id, awardNameId: d.award_name_id || "", prize: d.prize, recipientName: d.recipient_name, division: d.division, section: d.section || "", studentId: d.student_id, date: d.award_date, citation: d.citation, photoUrl: d.photo_url, subcategory: d.subcategory || "", sectionLabel: d.section_label || "" }; }
-function mapStr(d: any): Star { return { id: d.id, division: d.division, section: d.section || "", studentId: d.student_id, month: formatMonthText(d.month), studentName: d.student_name, citation: d.citation, photoUrl: d.photo_url }; }
-function mapPpr(d: any): Paper { return { id: d.id, title: d.title, author: d.author_name, authorEmail: d.author_email, subject: d.subject, date: d.paper_date, abstract: d.abstract, status: d.status, fileUrl: d.file_url, coverUrl: d.cover_url }; }
+function mapStu(d: any): Student { return { id: d.id, name: d.name, division: d.division, section: d.section || "", photoUrl: cleanPhotoUrl(d.photo_url, d.name) }; }
+function mapAwd(d: any): Award { return { id: d.id, awardNameId: d.award_name_id || "", prize: d.prize, recipientName: d.recipient_name, division: d.division, section: d.section || "", studentId: d.student_id, date: d.award_date, citation: d.citation, photoUrl: cleanPhotoUrl(d.photo_url, d.recipient_name), subcategory: d.subcategory || "", sectionLabel: d.section_label || "" }; }
+function mapStr(d: any): Star { return { id: d.id, division: d.division, section: d.section || "", studentId: d.student_id, month: formatMonthText(d.month), studentName: d.student_name, citation: d.citation, photoUrl: cleanPhotoUrl(d.photo_url, d.student_name) }; }
+function mapPpr(d: any): Paper { return { id: d.id, title: d.title, author: d.author_name, authorEmail: d.author_email, subject: d.subject, date: d.paper_date, abstract: d.abstract, status: d.status, fileUrl: d.file_url, coverUrl: cleanPhotoUrl(d.cover_url, d.title) }; }
 function mapUser(d: any): CustomUser { return { id: d.id, email: d.email, role: d.role || "admin", adminPermissionOnly: d.admin_permission_only || false }; }
 function mapLog(d: any): ActionLog { return { id: d.id, actorEmail: d.actor_email || "system", actionType: d.action_type || "", entityType: d.entity_type || "", details: d.details || "", createdAt: d.created_at || "" }; }
 

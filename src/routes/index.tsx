@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Award, Sparkles, BookOpen, ArrowRight } from "lucide-react";
+import { Trophy, Sparkle, BookOpen, ArrowRight } from "@phosphor-icons/react";
 
 export const Route = createFileRoute("/")({
   component: Index,
@@ -12,8 +12,8 @@ export const Route = createFileRoute("/")({
 });
 
 const tiles = [
-  { to: "/awards" as const, icon: Award, eyebrow: "", title: "Awards", body: "Browse winners by category and division." },
-  { to: "/star-of-month" as const, icon: Sparkles, eyebrow: "", title: "Star of the Month", body: "Monthly spotlights for every division — Pre-KG to Class XII." },
+  { to: "/awards" as const, icon: Trophy, eyebrow: "", title: "Awards", body: "Browse winners by category and division." },
+  { to: "/star-of-month" as const, icon: Sparkle, eyebrow: "", title: "Star of the Month", body: "Monthly spotlights for every division — Pre-KG to Class XII." },
   { to: "/research" as const, icon: BookOpen, eyebrow: "", title: "Research", body: "Approved faculty publications, filterable by subject." },
 ];
 

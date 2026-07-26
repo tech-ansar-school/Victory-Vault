@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { BookOpen, Download, Plus, FileText } from "lucide-react";
+import { BookOpen, DownloadSimple, Plus, FileText } from "@phosphor-icons/react";
 import { useStore, paperActions, SUBJECTS, readFileAsDataUrl, useIsLoading } from "@/lib/store";
 import { RowSkeletonStack } from "@/components/ui/skeleton";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -169,7 +169,7 @@ function ResearchPage() {
                 <p className="mt-4 text-foreground/80 leading-relaxed">{p.abstract}</p>
                 {p.fileUrl && (
                   <a href={p.fileUrl} download className="mt-5 inline-flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium border border-border hover:bg-secondary transition-colors">
-                    <Download className="h-4 w-4" /> Download PDF
+                    <DownloadSimple className="h-4 w-4" /> Download PDF
                   </a>
                 )}
               </article>

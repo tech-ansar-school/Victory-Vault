@@ -1,11 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { Plus, Pencil, Trash2, Tag, Layers } from "lucide-react";
+import { Plus, PencilSimple, Trash, Tag, Stack } from "@phosphor-icons/react";
 import {
   useStore, awardActions, studentActions, awardNameActions, DIVISIONS, PRIZES, AWARD_SECTIONS,
   type Award, type Division, useIsLoading,
 } from "@/lib/store";
 import { TableRowSkeleton } from "@/components/ui/skeleton";
+import { SmartImage } from "@/components/ui/smart-image";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -312,7 +313,7 @@ function AwardsAdmin() {
                     <TableRow key={a.id}>
                       <TableCell>
                         <div className="h-10 w-10 shrink-0 rounded-full overflow-hidden bg-muted">
-                          {a.photoUrl ? <img src={a.photoUrl} alt={a.recipientName} className="w-full h-full object-cover" /> : null}
+                          <SmartImage src={a.photoUrl} alt={a.recipientName} fallbackName={a.recipientName} fallbackType="avatar" className="w-full h-full object-cover" />
                         </div>
                       </TableCell>
                       <TableCell className="font-medium whitespace-nowrap">{a.recipientName}</TableCell>
@@ -339,10 +340,10 @@ function AwardsAdmin() {
                       <TableCell className="text-right">
                         <div className="flex justify-end gap-1">
                           <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => startEdit(a)} title="Edit">
-                            <Pencil className="h-4 w-4" />
+                            <PencilSimple className="h-4 w-4" />
                           </Button>
                           <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:text-destructive hover:bg-destructive/10" onClick={() => { if (confirm(`Delete award for ${a.recipientName}?`)) awardActions.remove(a.id); }} title="Delete">
-                            <Trash2 className="h-4 w-4" />
+                            <Trash className="h-4 w-4" />
                           </Button>
                         </div>
                       </TableCell>

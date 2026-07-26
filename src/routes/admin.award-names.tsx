@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState, useMemo, useRef, KeyboardEvent } from "react";
-import { Plus, Pencil, Trash2, Lock, X, Layers, Tag } from "lucide-react";
+import { Plus, PencilSimple, Trash, LockKey, X, Stack, Tag } from "@phosphor-icons/react";
 import { useStore, awardNameActions, type AwardName, AWARD_SECTIONS } from "@/lib/store";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -233,7 +233,7 @@ function AwardNamesPage() {
                     <span className="text-xs px-2 py-0.5 rounded-full bg-secondary text-secondary-foreground">{count} award{count !== 1 ? "s" : ""}</span>
                     {c.hasSections && (
                       <span className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full bg-blue-50 text-blue-600 border border-blue-200">
-                        <Layers className="h-3 w-3" /> Sections
+                        <Stack className="h-3 w-3" /> Sections
                       </span>
                     )}
                   </div>
@@ -250,7 +250,7 @@ function AwardNamesPage() {
                 </div>
               </div>
               <div className="mt-4 flex justify-end gap-2">
-                <Button variant="ghost" size="sm" onClick={() => startEdit(c)}><Pencil className="h-3.5 w-3.5" /> Edit</Button>
+                <Button variant="ghost" size="sm" onClick={() => startEdit(c)}><PencilSimple className="h-3.5 w-3.5" /> Edit</Button>
                 <Button
                   variant="ghost"
                   size="sm"
@@ -260,7 +260,7 @@ function AwardNamesPage() {
                     }
                   }}
                 >
-                  <Trash2 className="h-3.5 w-3.5" /> Delete
+                  <Trash className="h-3.5 w-3.5" /> Delete
                 </Button>
               </div>
             </div>

@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Outlet, Link, createRootRouteWithContext, useRouter, useRouterState } from "@tanstack/react-router";
+import { IconContext } from "@phosphor-icons/react";
 import { SiteNav, SiteFooter } from "@/components/site-nav";
 
 function NotFoundComponent() {
@@ -48,17 +49,19 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      {isAdmin ? (
-        <Outlet />
-      ) : (
-        <>
-          <SiteNav />
-          <main className="min-h-[calc(100vh-200px)]">
-            <Outlet />
-          </main>
-          <SiteFooter />
-        </>
-      )}
+      <IconContext.Provider value={{ weight: "duotone" }}>
+        {isAdmin ? (
+          <Outlet />
+        ) : (
+          <>
+            <SiteNav />
+            <main className="min-h-[calc(100vh-200px)]">
+              <Outlet />
+            </main>
+            <SiteFooter />
+          </>
+        )}
+      </IconContext.Provider>
     </QueryClientProvider>
   );
 }

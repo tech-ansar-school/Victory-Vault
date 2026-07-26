@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
-import { Upload, X } from "lucide-react";
+import { UploadSimple, X } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
+import { SmartImage } from "@/components/ui/smart-image";
 import { storage } from "@/lib/firebase";
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 
@@ -24,7 +25,7 @@ export function ImageUpload({
       <div className={`${aspect} relative rounded-lg border border-dashed border-border bg-muted/40 overflow-hidden flex items-center justify-center`}>
         {value ? (
           <>
-            <img src={value} alt="" className="absolute inset-0 w-full h-full object-cover" />
+            <SmartImage src={value} alt="Preview" fallbackName="Preview" fallbackType="card" className="absolute inset-0 w-full h-full object-cover" />
             <button
               type="button"
               onClick={() => onChange("")}
@@ -36,7 +37,7 @@ export function ImageUpload({
           </>
         ) : (
           <div className="text-center px-4">
-            <Upload className="h-6 w-6 mx-auto mb-2 text-muted-foreground" />
+            <UploadSimple className="h-6 w-6 mx-auto mb-2 text-muted-foreground" />
             <p className="text-xs text-muted-foreground">PNG, JPG up to ~2MB. Uploads securely to Firebase Storage.</p>
           </div>
         )}
@@ -72,7 +73,7 @@ export function ImageUpload({
       />
       <div className="flex items-center gap-2">
         <Button type="button" variant="outline" size="sm" onClick={() => inputRef.current?.click()} disabled={busy}>
-          <Upload className="h-3.5 w-3.5" /> {value ? "Replace" : "Upload"}
+          <UploadSimple className="h-3.5 w-3.5" /> {value ? "Replace" : "Upload"}
         </Button>
         <input
           type="url"

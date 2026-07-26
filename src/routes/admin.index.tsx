@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useStore } from "@/lib/store";
-import { Award, Sparkles, BookOpen, Tag, ArrowRight, Lock, Users, History } from "lucide-react";
+import { Trophy, Sparkle, BookOpen, Tag, ArrowRight, LockKey, Users, ClockCounterClockwise } from "@phosphor-icons/react";
 
 export const Route = createFileRoute("/admin/")({
   component: AdminOverview,
@@ -29,15 +29,15 @@ function AdminOverview() {
     count: number;
   }[] = [
     { to: "/admin/award-names", icon: Tag,      title: "Award Names", body: "Manage the master list of Award Names (e.g., Arts Fest).", count: awardNames.length },
-    { to: "/admin/awards",      icon: Award,    title: "Awards",      body: "Add winners under any award name.", count: awards.length },
-    { to: "/admin/stars",      icon: Sparkles, title: "Star of the Month", body: "Manage monthly spotlights per division.", count: stars.length },
+    { to: "/admin/awards",      icon: Trophy,   title: "Awards",      body: "Add winners under any award name.", count: awards.length },
+    { to: "/admin/stars",      icon: Sparkle,  title: "Star of the Month", body: "Manage monthly spotlights per division.", count: stars.length },
     { to: "/admin/research",   icon: BookOpen, title: "Research",   body: "Submit, review and publish papers.", count: papers.length },
   ];
 
   if (isAuthorized) {
     tiles.push(
       { to: "/admin/users" as const, icon: Users, title: "Users", body: "Manage school console admin and teacher accounts.", count: adminUsers.length },
-      { to: "/admin/logs" as const, icon: History, title: "Audit Logs", body: "Review database creation, edit, and deletion records.", count: actionLogs.length }
+      { to: "/admin/logs" as const, icon: ClockCounterClockwise, title: "Audit Logs", body: "Review database creation, edit, and deletion records.", count: actionLogs.length }
     );
   }
 

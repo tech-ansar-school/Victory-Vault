@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { Plus, Pencil, Trash2, FileText, Check, X } from "lucide-react";
+import { Plus, PencilSimple, Trash, FileText, Check, X } from "@phosphor-icons/react";
 import {
   useStore, paperActions, SUBJECTS, type Paper, type PaperStatus,
 } from "@/lib/store";
@@ -12,6 +12,7 @@ import {
   Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger,
 } from "@/components/ui/dialog";
 import { ImageUpload } from "@/components/admin/image-upload";
+import { SmartImage } from "@/components/ui/smart-image";
 import { readFileAsDataUrl } from "@/lib/store";
 import { sendMail } from "@/lib/utils";
 import { toast } from "sonner";
@@ -149,7 +150,7 @@ function ResearchAdmin() {
         {filtered.map((p) => (
           <article key={p.id} className="p-5 rounded-xl border border-border bg-card flex gap-4 items-start">
             <div className="h-20 w-20 shrink-0 rounded-md overflow-hidden bg-muted">
-              {p.coverUrl ? <img src={p.coverUrl} alt="" className="w-full h-full object-cover" /> : <FileText className="h-7 w-7 m-auto mt-6 text-muted-foreground" />}
+              {p.coverUrl ? <SmartImage src={p.coverUrl} alt={p.title} fallbackName={p.title} fallbackType="card" className="w-full h-full object-cover" /> : <FileText className="h-7 w-7 m-auto mt-6 text-muted-foreground" />}
             </div>
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 flex-wrap mb-1">
@@ -192,9 +193,9 @@ function ResearchAdmin() {
                   <X className="h-3.5 w-3.5" />
                 </Button>
               )}
-              <Button variant="ghost" size="sm" onClick={() => startEdit(p)}><Pencil className="h-3.5 w-3.5" /></Button>
+              <Button variant="ghost" size="sm" onClick={() => startEdit(p)}><PencilSimple className="h-3.5 w-3.5" /></Button>
               <Button variant="ghost" size="sm" onClick={() => { if (confirm(`Delete "${p.title}"?`)) paperActions.remove(p.id); }}>
-                <Trash2 className="h-3.5 w-3.5" />
+                <Trash className="h-3.5 w-3.5" />
               </Button>
             </div>
           </article>

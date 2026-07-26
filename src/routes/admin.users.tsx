@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { Search, Pencil, Trash2, Plus, Shield, User } from "lucide-react";
+import { MagnifyingGlass, PencilSimple, Trash, Plus, ShieldCheck, User } from "@phosphor-icons/react";
 import { useStore, adminUserActions, type CustomUser } from "@/lib/store";
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
@@ -138,7 +138,7 @@ function UsersAdmin() {
       </div>
 
       <div className="relative mb-6 max-w-sm">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+        <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
         <Input 
           type="search" 
           placeholder="Search users by email or role..." 
@@ -179,7 +179,7 @@ function UsersAdmin() {
                 <TableCell className="text-right">
                   <div className="flex justify-end gap-1">
                     <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => startEdit(u)} title="Edit">
-                      <Pencil className="h-4 w-4" />
+                      <PencilSimple className="h-4 w-4" />
                     </Button>
                     <Button 
                       variant="ghost" 
@@ -188,7 +188,7 @@ function UsersAdmin() {
                       disabled={currentUser?.email === u.email}
                       onClick={() => { if(confirm(`Delete user ${u.email}?`)) adminUserActions.remove(u.id); }}
                     >
-                      <Trash2 className="h-4 w-4" />
+                      <Trash className="h-4 w-4" />
                     </Button>
                   </div>
                 </TableCell>

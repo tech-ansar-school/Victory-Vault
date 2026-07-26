@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { Search, Pencil, Trash2, Plus } from "lucide-react";
+import { MagnifyingGlass, PencilSimple, Trash, Plus } from "@phosphor-icons/react";
 import { useStore, studentActions, type Student, DIVISIONS, type Division } from "@/lib/store";
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
@@ -103,7 +103,7 @@ function StudentsAdmin() {
       </div>
 
       <div className="relative mb-6 max-w-sm">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+        <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
         <Input 
           type="search" 
           placeholder="Search students..." 
@@ -141,10 +141,10 @@ function StudentsAdmin() {
                   <TableCell className="text-right">
                     <div className="flex justify-end gap-1">
                       <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => startEdit(s)} title="Edit">
-                        <Pencil className="h-4 w-4" />
+                        <PencilSimple className="h-4 w-4" />
                       </Button>
                       <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:bg-destructive/10" onClick={() => { if(confirm(`Delete ${s.name}?`)) studentActions.remove(s.id); }}>
-                        <Trash2 className="h-4 w-4" />
+                        <Trash className="h-4 w-4" />
                       </Button>
                     </div>
                   </TableCell>

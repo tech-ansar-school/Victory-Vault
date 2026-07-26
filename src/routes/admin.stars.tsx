@@ -1,10 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { Plus, Pencil, Trash2 } from "lucide-react";
+import { Plus, PencilSimple, Trash } from "@phosphor-icons/react";
 import {
   useStore, starActions, studentActions, DIVISIONS, type Star, type Division,
 } from "@/lib/store";
 import { Button } from "@/components/ui/button";
+import { SmartImage } from "@/components/ui/smart-image";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
@@ -156,7 +157,7 @@ function StarsAdmin() {
               <TableRow key={s.id}>
                 <TableCell>
                   <div className="h-10 w-10 shrink-0 rounded-full overflow-hidden bg-muted ring-1 ring-border">
-                    {s.photoUrl ? <img src={s.photoUrl} alt={s.studentName} className="w-full h-full object-cover" /> : null}
+                    <SmartImage src={s.photoUrl} alt={s.studentName} fallbackName={s.studentName} fallbackType="avatar" className="w-full h-full object-cover" />
                   </div>
                 </TableCell>
                 <TableCell className="font-medium whitespace-nowrap">{s.studentName}</TableCell>
@@ -170,10 +171,10 @@ function StarsAdmin() {
                 <TableCell className="text-right">
                   <div className="flex justify-end gap-1">
                     <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => startEdit(s)} title="Edit">
-                      <Pencil className="h-4 w-4" />
+                      <PencilSimple className="h-4 w-4" />
                     </Button>
                     <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:text-destructive hover:bg-destructive/10" onClick={() => { if (confirm(`Delete star for ${s.studentName}?`)) starActions.remove(s.id); }} title="Delete">
-                      <Trash2 className="h-4 w-4" />
+                      <Trash className="h-4 w-4" />
                     </Button>
                   </div>
                 </TableCell>

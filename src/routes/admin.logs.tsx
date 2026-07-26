@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { Search, Shield, History, Calendar, Info } from "lucide-react";
+import { MagnifyingGlass, ShieldCheck, ClockCounterClockwise, CalendarBlank, Info } from "@phosphor-icons/react";
 import { useStore } from "@/lib/store";
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
@@ -53,7 +53,7 @@ function LogsAdmin() {
       </div>
 
       <div className="relative mb-6 max-w-sm">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+        <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
         <Input 
           type="search" 
           placeholder="Search logs by user, action, details..." 

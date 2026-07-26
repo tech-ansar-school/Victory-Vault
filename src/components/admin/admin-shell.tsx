@@ -1,22 +1,22 @@
 import { Link, Outlet, useRouterState } from "@tanstack/react-router";
 import {
-  LayoutDashboard, Award, Tag, Sparkles, BookOpen, ArrowLeft, LogOut, Users, History,
-} from "lucide-react";
+  Gauge, Trophy, Tag, Sparkle, BookOpen, ArrowLeft, SignOut, Users, ClockCounterClockwise,
+} from "@phosphor-icons/react";
 import { useStore } from "@/lib/store";
 
 type NavItem = {
   to: "/admin" | "/admin/award-names" | "/admin/awards" | "/admin/stars" | "/admin/research" | "/admin/students" | "/admin/users" | "/admin/logs";
   label: string;
-  icon: typeof LayoutDashboard;
+  icon: typeof Gauge;
   exact?: boolean;
 };
 
 const items: NavItem[] = [
-  { to: "/admin",             label: "Overview",      icon: LayoutDashboard, exact: true },
+  { to: "/admin",             label: "Overview",      icon: Gauge, exact: true },
   { to: "/admin/students",    label: "Students",      icon: Users },
   { to: "/admin/award-names", label: "Award Names",   icon: Tag },
-  { to: "/admin/awards",     label: "Awards",        icon: Award },
-  { to: "/admin/stars",      label: "Star of Month", icon: Sparkles },
+  { to: "/admin/awards",     label: "Awards",        icon: Trophy },
+  { to: "/admin/stars",      label: "Star of Month", icon: Sparkle },
   { to: "/admin/research",   label: "Research",      icon: BookOpen },
 ];
 
@@ -35,7 +35,7 @@ export function AdminShell() {
   if (isAuthorized) {
     visibleItems.push(
       { to: "/admin/users", label: "Users", icon: Users },
-      { to: "/admin/logs", label: "Logs", icon: History }
+      { to: "/admin/logs", label: "Logs", icon: ClockCounterClockwise }
     );
   }
 
@@ -72,7 +72,7 @@ export function AdminShell() {
             onClick={handleLogout}
             className="w-full flex items-center gap-2 px-3 py-2 rounded-md text-xs text-muted-foreground hover:text-foreground hover:bg-secondary"
           >
-            <LogOut className="h-3.5 w-3.5" /> Log out
+            <SignOut className="h-3.5 w-3.5" /> Log out
           </button>
           <Link
             to="/"

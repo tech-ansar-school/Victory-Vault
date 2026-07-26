@@ -1,8 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { ArrowRight, Search, Trophy, LayoutGrid, Diamond, Tag, Layers } from "lucide-react";
+import { ArrowRight, MagnifyingGlass, Trophy, SquaresFour, Diamond, Tag, Stack } from "@phosphor-icons/react";
 import { useStore, DIVISIONS, AWARD_SECTIONS, type Division, PRIZE_POINTS, type Award, type AwardName, useIsLoading } from "@/lib/store";
 import { CardSkeletonGrid, Skeleton } from "@/components/ui/skeleton";
+import { SmartImage } from "@/components/ui/smart-image";
 
 export const Route = createFileRoute("/awards")({
   component: AwardsPage,
@@ -139,7 +140,7 @@ function AwardsPage() {
             onClick={() => setView("gallery")}
             className={`flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-all ${view === "gallery" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
           >
-            <LayoutGrid className="h-4 w-4" /> Gallery
+            <SquaresFour className="h-4 w-4" /> Gallery
           </button>
           <button
             onClick={() => setView("leaderboard")}
@@ -159,7 +160,7 @@ function AwardsPage() {
         {view === "gallery" && (
           <>
             <div className="relative flex-1 min-w-[200px]">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <input
                 type="search"
                 placeholder="Search students or citations..."
@@ -229,7 +230,7 @@ function AwardsPage() {
               {groupedBySectionLabel.map(({ label, items }) => (
                 <div key={label}>
                   <div className="flex items-center gap-3 mb-5">
-                    <Layers className="h-4 w-4 text-muted-foreground" />
+                    <Stack className="h-4 w-4 text-muted-foreground" />
                     <h2 className="font-display text-2xl text-foreground">{label}</h2>
                     <div className="flex-1 h-px bg-border" />
                     <span className="text-xs text-muted-foreground">{items.length} {items.length === 1 ? "winner" : "winners"}</span>
@@ -385,7 +386,7 @@ function AwardGrid({
               </div>
             </div>
             <div className="relative h-48 w-full bg-[#0a192f] overflow-hidden shrink-0">
-              {w.photoUrl ? <img src={w.photoUrl} alt={w.recipientName} className="absolute inset-0 w-full h-full object-cover object-top" loading="lazy" /> : null}
+              <SmartImage src={w.photoUrl} alt={w.recipientName} fallbackName={w.recipientName} fallbackType="card" className="absolute inset-0 w-full h-full object-cover object-top" loading="lazy" />
               <div className="absolute inset-0 bg-gradient-to-t from-[#0a192f] via-[#0a192f]/50 to-transparent" />
               <div className="absolute inset-0 p-5 flex flex-col justify-end">
                 <h4 className="text-white font-medium text-lg leading-snug pr-12 line-clamp-2">{w.prize}</h4>

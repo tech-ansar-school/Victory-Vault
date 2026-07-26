@@ -1,8 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { Sparkles, ArrowRight } from "lucide-react";
+import { Sparkle, ArrowRight } from "@phosphor-icons/react";
 import { useStore, DIVISIONS, type Division, type Star, useIsLoading } from "@/lib/store";
 import { CardSkeletonGrid } from "@/components/ui/skeleton";
+import { SmartImage } from "@/components/ui/smart-image";
 
 export const Route = createFileRoute("/star-of-month")({
   component: StarPage,
@@ -31,7 +32,7 @@ function StarPage() {
     <div className="mx-auto max-w-7xl px-6 py-16">
       <header className="mb-12 max-w-3xl">
         <h1 className="font-display text-5xl md:text-6xl text-foreground flex items-center gap-3">
-          <Sparkles className="h-10 w-10" style={{ color: "var(--gold)" }} />
+          <Sparkle className="h-10 w-10" style={{ color: "var(--gold)" }} />
           Star of the Month
         </h1>
         <p className="mt-5 text-lg text-muted-foreground">Each division crowns its monthly Star — archived for the Hall of Fame.</p>
@@ -70,7 +71,7 @@ function StarPage() {
                         </div>
                       </div>
                       <div className="relative h-48 w-full bg-[#0a192f] overflow-hidden shrink-0">
-                        {s.photoUrl ? <img src={s.photoUrl} alt={s.studentName} className="absolute inset-0 w-full h-full object-cover object-top " loading="lazy" /> : null}
+                        <SmartImage src={s.photoUrl} alt={s.studentName} fallbackName={s.studentName} fallbackType="card" className="absolute inset-0 w-full h-full object-cover object-top" loading="lazy" />
                         <div className="absolute inset-0 bg-gradient-to-t from-[#0a192f] via-[#0a192f]/50 to-transparent" />
                         <div className="absolute inset-0 p-5 flex flex-col justify-end">
                           <h4 className="text-white font-medium text-lg leading-snug pr-12 line-clamp-2">
