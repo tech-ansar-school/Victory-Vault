@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 const links = [
   { to: "/", label: "Home" },
   { to: "/awards", label: "Awards" },
+  { to: "/leaderboard", label: "Leaderboard" },
   { to: "/star-of-month", label: "Star of the Month" },
   { to: "/research", label: "Research" },
   { to: "/admin", label: "Admin" },
