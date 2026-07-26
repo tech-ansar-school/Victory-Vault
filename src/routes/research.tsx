@@ -15,7 +15,7 @@ export const Route = createFileRoute("/research")({
   component: ResearchPage,
   head: () => ({
     meta: [
-      { title: "Research — Victory" },
+      { title: "Research - Victory" },
       { name: "description", content: "Approved faculty research, filterable by subject." },
     ],
   }),

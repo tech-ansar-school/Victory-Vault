@@ -1,5 +1,5 @@
 -- =====================================================================
--- VICTORY PORTAL — MIGRATION: Subcategories & Sections for Awards
+-- VICTORY PORTAL - MIGRATION: Subcategories & Sections for Awards
 -- Run this in your Supabase SQL Editor
 -- =====================================================================
 

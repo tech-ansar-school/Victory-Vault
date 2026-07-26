@@ -1,5 +1,5 @@
 -- =====================================================================
--- VICTORY PORTAL — MASSIVE SEED DATA FOR AWARDS
+-- VICTORY PORTAL - MASSIVE SEED DATA FOR AWARDS
 -- Run this in your Supabase SQL Editor
 -- =====================================================================
 

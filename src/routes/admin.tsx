@@ -13,7 +13,7 @@ export const Route = createFileRoute("/admin")({
   component: AdminShell,
   head: () => ({
     meta: [
-      { title: "Admin — Victory" },
+      { title: "Admin - Victory" },
       { name: "robots", content: "noindex" },
     ],
   }),

@@ -1,5 +1,5 @@
 -- =====================================================================
--- VICTORY PORTAL — Award Names Migration & Clean Slate
+-- VICTORY PORTAL - Award Names Migration & Clean Slate
 -- Run this in your Supabase SQL Editor
 -- =====================================================================
 

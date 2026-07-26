@@ -1,5 +1,5 @@
 -- =====================================================================
--- VICTORY PORTAL — Database Schema (PostgreSQL / Supabase or Firebase port)
+-- VICTORY PORTAL - Database Schema (PostgreSQL / Supabase or Firebase port)
 -- =====================================================================
 -- The frontend currently uses src/lib/store.ts (localStorage placeholder).
 -- Swap that for live queries when the backend is wired in.

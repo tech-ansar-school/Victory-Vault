@@ -170,7 +170,7 @@ function AwardNamesPage() {
                   <Label>Sub-categories</Label>
                   {isLocked && (
                     <span className="inline-flex items-center gap-1 text-xs text-muted-foreground bg-secondary px-2 py-0.5 rounded-full">
-                      <Lock className="h-3 w-3" /> Locked — awards exist
+                      <Lock className="h-3 w-3" /> Locked - awards exist
                     </span>
                   )}
                 </div>

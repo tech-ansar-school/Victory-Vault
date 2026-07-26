@@ -1,44 +1,90 @@
 import { Link } from "@tanstack/react-router";
+import {
+  Trophy,
+  Crown,
+  Sparkle,
+  BookOpen,
+  ShieldStar,
+} from "@phosphor-icons/react";
 
 const links = [
-  { to: "/", label: "Home" },
-  { to: "/awards", label: "Awards" },
-  { to: "/leaderboard", label: "Leaderboard" },
-  { to: "/star-of-month", label: "Star of the Month" },
-  { to: "/research", label: "Research" },
-  { to: "/admin", label: "Admin" },
+  { to: "/awards", label: "Awards", icon: Trophy },
+  { to: "/leaderboard", label: "Leaderboard", icon: Crown },
+  { to: "/star-of-month", label: "Star of Month", icon: Sparkle },
+  { to: "/research", label: "Research", icon: BookOpen },
 ] as const;
 
 export function SiteNav() {
   return (
-    <header className="sticky top-0 z-40 border-b border-border/60 bg-background/85 backdrop-blur-xl">
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
-        <Link to="/" className="flex items-center gap-2.5 group">
-          <span className="font-display text-2xl font-semibold tracking-tight text-foreground">Ansar Victory Vault</span>
-        </Link>
-        <nav className="hidden md:flex items-center gap-1">
-          {links.map((l) => (
+    <>
+      {/* Top Header Bar */}
+      <header className="sticky top-0 z-40 border-b border-border/70 bg-background/85 backdrop-blur-2xl transition-all">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 sm:px-6 py-2.5 sm:py-3.5">
+          {/* Brand Logo */}
+          <Link to="/awards" className="flex items-center gap-2.5 group">
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+              <ShieldStar className="h-5 w-5 sm:h-5.5 sm:w-5.5 text-amber-500" />
+            </div>
+            <span className="font-display text-lg sm:text-xl font-extrabold tracking-tight text-foreground group-hover:text-amber-500 transition-colors">
+              Ansar Victory Vault
+            </span>
+          </Link>
+
+          {/* Desktop Navigation Menu Links */}
+          <nav className="hidden md:flex items-center gap-1.5 p-1 rounded-2xl bg-secondary/50 border border-border/50">
+            {links.map((l) => {
+              const Icon = l.icon;
+              return (
+                <Link
+                  key={l.to}
+                  to={l.to}
+                  className="flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-muted-foreground rounded-xl hover:text-foreground hover:bg-background/60 transition-all border border-transparent"
+                  activeProps={{
+                    className:
+                      "flex items-center gap-2 px-3.5 py-2 text-xs font-bold rounded-xl text-foreground bg-background border border-border shadow-xs",
+                  }}
+                >
+                  <Icon className="h-4 w-4" />
+                  <span>{l.label}</span>
+                </Link>
+              );
+            })}
+          </nav>
+        </div>
+      </header>
+
+      {/* Floating Bottom Navigation Bar for Mobile */}
+      <nav className="fixed bottom-3 left-3 right-3 z-50 md:hidden bg-background/95 backdrop-blur-2xl border border-border/80 rounded-2xl shadow-xl p-1.5 flex items-center justify-around">
+        {links.map((l) => {
+          const Icon = l.icon;
+          return (
             <Link
               key={l.to}
               to={l.to}
-              className="px-3.5 py-2 text-sm text-muted-foreground rounded-md hover:text-foreground hover:bg-secondary transition-colors"
-              activeProps={{ className: "px-3.5 py-2 text-sm rounded-md text-foreground bg-secondary font-medium" }}
-              activeOptions={{ exact: l.to === "/" }}
+              className="flex flex-col items-center gap-1 py-1.5 px-3 text-[10px] font-medium text-muted-foreground rounded-xl transition-all border border-transparent"
+              activeProps={{
+                className:
+                  "flex flex-col items-center gap-1 py-1.5 px-3 text-[10px] font-bold text-foreground border border-border/90 bg-card/70 rounded-xl shadow-xs",
+              }}
             >
-              {l.label}
+              <Icon className="h-4 w-4 shrink-0" />
+              <span>{l.label}</span>
             </Link>
-          ))}
-        </nav>
-      </div>
-    </header>
+          );
+        })}
+      </nav>
+    </>
   );
 }
 
 export function SiteFooter() {
   return (
-    <footer className="mt-24 border-t border-border/60 bg-secondary/40">
-      <div className="mx-auto max-w-7xl px-6 py-10 text-sm text-muted-foreground flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-        <p className="font-display text-lg text-foreground">Victory Portal</p>
+    <footer className="mt-12 border-t border-border/60 bg-secondary/40 pb-16 md:pb-6">
+      <div className="mx-auto max-w-7xl px-6 py-8 text-sm text-muted-foreground flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div className="flex items-center gap-2.5">
+          <ShieldStar className="h-5 w-5 text-amber-500" />
+          <p className="font-display text-lg font-bold text-foreground">Ansar Victory Vault</p>
+        </div>
         <p>© {new Date().getFullYear()} Student Achievement & Research Publication Portal</p>
       </div>
     </footer>

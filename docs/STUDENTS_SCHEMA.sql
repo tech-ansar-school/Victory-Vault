@@ -1,5 +1,5 @@
 -- =====================================================================
--- VICTORY PORTAL — Students Table Migration
+-- VICTORY PORTAL - Students Table Migration
 -- Run this in your Supabase SQL Editor
 -- =====================================================================
 

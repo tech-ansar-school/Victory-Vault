@@ -1,5 +1,5 @@
 -- =====================================================================
--- VICTORY PORTAL — Add Photo URL to Students
+-- VICTORY PORTAL - Add Photo URL to Students
 -- Run this in your Supabase SQL Editor
 -- =====================================================================
 

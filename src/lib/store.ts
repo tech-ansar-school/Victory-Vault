@@ -27,7 +27,7 @@ type State = {
 };
 
 const CACHE_KEY = "victory_store_v5"; // bumped to clear stale image cache
-const CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes — revalidate in background if older
+const CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes - revalidate in background if older
 
 function readCache(): Omit<State, "loading" | "user"> | null {
   if (typeof window === "undefined") return null;
@@ -43,7 +43,7 @@ function readCache(): Omit<State, "loading" | "user"> | null {
 function writeCache(data: Omit<State, "loading" | "user">) {
   try {
     localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), data }));
-  } catch {}
+  } catch { }
 }
 
 function getCacheAge(): number {
@@ -62,7 +62,7 @@ function buildInitialState(): State {
   try {
     const userRaw = localStorage.getItem("customAdminUser");
     if (userRaw) base.user = JSON.parse(userRaw);
-  } catch {}
+  } catch { }
   const cached = readCache();
   if (cached) {
     return {
@@ -266,7 +266,7 @@ export const awardNameActions = {
     if (error) console.error("Error creating award name:", error);
     if (data) {
       const awn = mapAwn(data);
-      state = { ...state, awardNames: [...state.awardNames, awn].sort((a,b)=>a.name.localeCompare(b.name)) };
+      state = { ...state, awardNames: [...state.awardNames, awn].sort((a, b) => a.name.localeCompare(b.name)) };
       emit();
       syncCache();
       logAction("create", "award_name", `Created Award Name: ${awn.name}`);
@@ -283,7 +283,7 @@ export const awardNameActions = {
     const { data } = await supabase.from('award_names').update(dbPatch).eq('id', id).select().single();
     if (data) {
       const awn = mapAwn(data);
-      state = { ...state, awardNames: state.awardNames.map(c => c.id === id ? awn : c).sort((a,b)=>a.name.localeCompare(b.name)) };
+      state = { ...state, awardNames: state.awardNames.map(c => c.id === id ? awn : c).sort((a, b) => a.name.localeCompare(b.name)) };
       emit();
       syncCache();
       logAction("update", "award_name", `Updated Award Name: ${awn.name}`);
@@ -307,7 +307,7 @@ export const studentActions = {
     if (error) console.error("Error creating student:", error);
     if (data) {
       const s = mapStu(data);
-      state = { ...state, students: [...state.students, s].sort((a,b) => a.name.localeCompare(b.name)) };
+      state = { ...state, students: [...state.students, s].sort((a, b) => a.name.localeCompare(b.name)) };
       emit();
       syncCache();
       logAction("create", "student", `Created Student: ${s.name} (${s.division} ${s.section})`);
@@ -370,7 +370,7 @@ export const awardActions = {
     if (patch.photoUrl !== undefined) payload.photo_url = patch.photoUrl;
     if (patch.subcategory !== undefined) payload.subcategory = patch.subcategory || null;
     if (patch.sectionLabel !== undefined) payload.section_label = patch.sectionLabel || null;
-    
+
     const { data } = await supabase.from('awards').update(payload).eq('id', id).select().single();
     if (data) {
       const a = mapAwd(data);
@@ -490,7 +490,7 @@ export const adminUserActions = {
     }).select().single();
     if (data) {
       const u = mapUser(data);
-      state = { ...state, adminUsers: [...state.adminUsers, u].sort((a,b)=>a.email.localeCompare(b.email)) };
+      state = { ...state, adminUsers: [...state.adminUsers, u].sort((a, b) => a.email.localeCompare(b.email)) };
       emit();
       syncCache();
       logAction("create", "user", `Created User: ${u.email} (Role: ${u.role}, AdminPermissionOnly: ${u.adminPermissionOnly})`);

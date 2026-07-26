@@ -1,5 +1,5 @@
 -- =====================================================================
--- VICTORY PORTAL — Demo Data Seed
+-- VICTORY PORTAL - Demo Data Seed
 -- Execute this file in your Supabase SQL Editor after running SCHEMA.sql
 -- =====================================================================
 
@@ -18,7 +18,7 @@ INSERT INTO public.awards (id, category_id, title, prize, recipient_name, divisi
 (gen_random_uuid(), 'c1000000-0000-0000-0000-000000000001', 'Annual Art Competition', '1st Prize', 'Aarav Mehta', 'Class V', '2026-03-12', 'Vivid use of colour and composition.', 'https://i.pravatar.cc/400?img=12', true),
 (gen_random_uuid(), 'c1000000-0000-0000-0000-000000000001', 'Annual Art Competition', '2nd Prize', 'Ishita Rao', 'Class VII', '2026-03-12', 'Striking pencil portraiture.', 'https://i.pravatar.cc/400?img=47', true),
 (gen_random_uuid(), 'c2000000-0000-0000-0000-000000000002', 'Regional Science Fair', '1st Prize', 'Kabir Nair', 'Class IX', '2026-02-20', 'Solar-powered water purifier prototype.', 'https://i.pravatar.cc/400?img=33', true),
-(gen_random_uuid(), 'c3000000-0000-0000-0000-000000000003', 'Inter-school Athletics', 'Gold Medal', 'Meera Joshi', 'Class XI', '2026-01-30', '100m sprint — 12.4s.', 'https://i.pravatar.cc/400?img=20', true),
+(gen_random_uuid(), 'c3000000-0000-0000-0000-000000000003', 'Inter-school Athletics', 'Gold Medal', 'Meera Joshi', 'Class XI', '2026-01-30', '100m sprint - 12.4s.', 'https://i.pravatar.cc/400?img=20', true),
 (gen_random_uuid(), 'c4000000-0000-0000-0000-000000000004', 'Spell Bee Championship', '1st Prize', 'Rhea Kapoor', 'Class III', '2026-04-05', 'Perfect score across 6 rounds.', 'https://i.pravatar.cc/400?img=49', true),
 (gen_random_uuid(), 'c2000000-0000-0000-0000-000000000002', 'Regional Science Fair', 'Special Mention', 'Vihaan Shah', 'Class X', '2026-02-20', 'AI-based crop disease detector.', 'https://i.pravatar.cc/400?img=15', true);
 
