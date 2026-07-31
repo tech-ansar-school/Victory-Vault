@@ -1,14 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo } from "react";
-import { ArrowLeft, BookOpen, DownloadSimple, FileText, User, CalendarBlank, EnvelopeSimple } from "@phosphor-icons/react";
+import { ArrowLeft, BookOpen, DownloadSimple, FileText, CalendarBlank, EnvelopeSimple } from "@phosphor-icons/react";
 import { useStore, useIsLoading } from "@/lib/store";
 import { RichTextRenderer } from "@/components/ui/rich-text-editor";
 import { SmartImage } from "@/components/ui/smart-image";
 import { Button } from "@/components/ui/button";
 
-export const Route = createFileRoute("/research/$paperId")({
+export const Route = createFileRoute("/research_/$paperId")({
   component: ResearchDetailPage,
-  head: ({ params }) => ({
+  head: () => ({
     meta: [
       { title: `Research Paper Details — Victory` },
       { name: "description", content: "Read faculty research abstract, details, and full document." },
