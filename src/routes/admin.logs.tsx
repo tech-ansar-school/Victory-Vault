@@ -35,7 +35,7 @@ function LogsAdmin() {
   if (!isAuthorized) {
     return (
       <div className="px-8 py-16 text-center max-w-md mx-auto">
-        <Shield className="h-16 w-16 text-destructive mx-auto mb-4" />
+        <ShieldCheck className="h-16 w-16 text-destructive mx-auto mb-4" />
         <h2 className="font-display text-2xl font-bold text-foreground">Access Denied</h2>
         <p className="mt-2 text-muted-foreground">You do not have permission to view action logs. Please contact your administrator if you require access.</p>
       </div>
@@ -46,7 +46,7 @@ function LogsAdmin() {
     <div className="px-8 py-10 max-w-6xl">
       <div className="mb-8">
         <h1 className="font-display text-4xl flex items-center gap-3">
-          <History className="h-8 w-8 text-muted-foreground" />
+          <ClockCounterClockwise className="h-8 w-8 text-muted-foreground" />
           Audit Logs
         </h1>
         <p className="mt-2 text-muted-foreground">Track console changes, insertions, and deletions to monitor database operations.</p>
@@ -98,7 +98,7 @@ function LogsAdmin() {
                 </TableCell>
                 <TableCell className="text-xs text-muted-foreground whitespace-nowrap">
                   <div className="flex items-center gap-1.5">
-                    <Calendar className="h-3 w-3" />
+                    <CalendarBlank className="h-3 w-3" />
                     {new Date(l.createdAt).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}
                   </div>
                 </TableCell>

@@ -170,7 +170,7 @@ function AwardNamesPage() {
                   <Label>Sub-categories</Label>
                   {isLocked && (
                     <span className="inline-flex items-center gap-1 text-xs text-muted-foreground bg-secondary px-2 py-0.5 rounded-full">
-                      <Lock className="h-3 w-3" /> Locked - awards exist
+                      <LockKey className="h-3 w-3" /> Locked - awards exist
                     </span>
                   )}
                 </div>
@@ -190,11 +190,11 @@ function AwardNamesPage() {
               <div className="flex items-start gap-3 p-3 rounded-lg border border-border bg-secondary/30">
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-0.5 flex-wrap">
-                    <Layers className="h-4 w-4 text-muted-foreground shrink-0" />
+                    <Stack className="h-4 w-4 text-muted-foreground shrink-0" />
                     <span className="text-sm font-medium">Group winners by section?</span>
                     {isLocked && (
                       <span className="inline-flex items-center gap-1 text-xs text-muted-foreground bg-secondary px-2 py-0.5 rounded-full">
-                        <Lock className="h-3 w-3" /> Locked
+                        <LockKey className="h-3 w-3" /> Locked
                       </span>
                     )}
                   </div>

@@ -41,7 +41,7 @@ function UsersAdmin() {
   if (!isAuthorized) {
     return (
       <div className="px-8 py-16 text-center max-w-md mx-auto">
-        <Shield className="h-16 w-16 text-destructive mx-auto mb-4" />
+        <ShieldCheck className="h-16 w-16 text-destructive mx-auto mb-4" />
         <h2 className="font-display text-2xl font-bold text-foreground">Access Denied</h2>
         <p className="mt-2 text-muted-foreground">You do not have permission to view or manage users. Please contact your administrator if you require access.</p>
       </div>

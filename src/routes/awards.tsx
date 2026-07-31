@@ -319,37 +319,46 @@ function AwardsPage() {
                 return (
                   <article
                     key={w.id}
-                    className="group rounded-[14px] border border-border bg-card overflow-hidden flex flex-col hover:border-amber-500/50 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
+                    className="group rounded-[14px] border border-border bg-card overflow-hidden flex flex-col h-full hover:border-amber-500/50 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
                   >
                     {/* Compact Card Header */}
-                    <div className="p-2.5 sm:p-4 flex flex-col">
-                      {/* Top Prize Badge */}
-                      <div className="flex items-center gap-2 mb-1">
-                        <span className={`text-[9px] sm:text-[11px] px-2 sm:px-3 py-0.5 rounded-full ${badgeStyle}`}>
-                          {w.prize}
-                        </span>
+                    <div className="p-2.5 sm:p-4 flex flex-col flex-1 justify-between">
+                      <div>
+                        {/* Top Prize Badge */}
+                        <div className="flex items-center gap-2 mb-1">
+                          <span className={`text-[9px] sm:text-[11px] px-2 sm:px-3 py-0.5 rounded-full ${badgeStyle}`}>
+                            {w.prize}
+                          </span>
+                        </div>
+
+                        {/* Main Award Category / Name + Subcategory */}
+                        <h3 className="font-display text-xs sm:text-xl font-bold leading-tight text-foreground mb-1 line-clamp-2">
+                          {awn?.name || "Award"}
+                          {w.subcategory ? (
+                            <span className="text-muted-foreground font-normal text-[11px] sm:text-base"> — {w.subcategory}</span>
+                          ) : null}
+                        </h3>
+
+                        {/* Recipient Student, Class Division & Section Label */}
+                        <div className="pt-1.5 sm:pt-2 border-t border-border/40 mt-0.5">
+                          <p className="text-xs sm:text-sm font-extrabold text-blue-600 dark:text-blue-400 truncate">{w.recipientName}</p>
+                          <p className="text-[10px] sm:text-xs font-semibold text-muted-foreground mt-0.5 truncate">
+                            {classAndSection}
+                            {w.sectionLabel ? <span className="text-foreground/90 font-bold"> • {w.sectionLabel}</span> : null}
+                          </p>
+                        </div>
                       </div>
 
-                      {/* Main Award Category / Name + Subcategory */}
-                      <h3 className="font-display text-xs sm:text-xl font-bold leading-tight text-foreground mb-1 line-clamp-2">
-                        {awn?.name || "Award"}
-                        {w.subcategory ? (
-                          <span className="text-muted-foreground font-normal text-[11px] sm:text-base"> — {w.subcategory}</span>
-                        ) : null}
-                      </h3>
-
-                      {/* Recipient Student, Class Division & Section Label */}
-                      <div className="pt-1.5 sm:pt-2 border-t border-border/40 mt-0.5">
-                        <p className="text-xs sm:text-sm font-extrabold text-blue-600 dark:text-blue-400 truncate">{w.recipientName}</p>
-                        <p className="text-[10px] sm:text-xs font-semibold text-muted-foreground mt-0.5 truncate">
-                          {classAndSection}
-                          {w.sectionLabel ? <span className="text-foreground/90 font-bold"> • {w.sectionLabel}</span> : null}
+                      {/* Description / Citation (only if present) */}
+                      {w.citation && w.citation.trim() ? (
+                        <p className="text-[11px] sm:text-xs text-muted-foreground font-medium leading-relaxed italic mt-2.5 line-clamp-3">
+                          "{w.citation.trim()}"
                         </p>
-                      </div>
+                      ) : null}
                     </div>
 
-                    {/* Square Image Container with Citation Overlay */}
-                    <div className="relative aspect-square w-full bg-slate-950 overflow-hidden shrink-0">
+                    {/* Square Image Container */}
+                    <div className="relative aspect-square w-full bg-secondary overflow-hidden shrink-0 mt-auto">
                       <SmartImage
                         src={w.photoUrl}
                         alt={w.recipientName}
@@ -358,17 +367,6 @@ function AwardsPage() {
                         className="absolute inset-0 w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
                         loading="lazy"
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/60 to-transparent" />
-
-                      {/* Citation / Description Overlay */}
-                      <div className="absolute inset-0 p-2.5 sm:p-4 flex flex-col justify-end">
-                        <p className="text-amber-400 font-extrabold text-[10px] sm:text-xs uppercase tracking-wider mb-0.5">
-                          {w.prize}
-                        </p>
-                        <p className="text-white text-[10px] sm:text-xs font-medium leading-tight sm:leading-relaxed line-clamp-2 sm:line-clamp-4 italic">
-                          "{w.citation}"
-                        </p>
-                      </div>
                     </div>
                   </article>
                 );

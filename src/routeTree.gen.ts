@@ -17,6 +17,7 @@ import { Route as AwardsRouteImport } from './routes/awards'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as ResearchPaperIdRouteImport } from './routes/research.$paperId'
 import { Route as AdminUsersRouteImport } from './routes/admin.users'
 import { Route as AdminStudentsRouteImport } from './routes/admin.students'
 import { Route as AdminStarsRouteImport } from './routes/admin.stars'
@@ -65,6 +66,11 @@ const AdminIndexRoute = AdminIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AdminRoute,
 } as any)
+const ResearchPaperIdRoute = ResearchPaperIdRouteImport.update({
+  id: '/$paperId',
+  path: '/$paperId',
+  getParentRoute: () => ResearchRoute,
+} as any)
 const AdminUsersRoute = AdminUsersRouteImport.update({
   id: '/users',
   path: '/users',
@@ -107,7 +113,7 @@ export interface FileRoutesByFullPath {
   '/awards': typeof AwardsRoute
   '/leaderboard': typeof LeaderboardRoute
   '/login': typeof LoginRoute
-  '/research': typeof ResearchRoute
+  '/research': typeof ResearchRouteWithChildren
   '/star-of-month': typeof StarOfMonthRoute
   '/admin/award-names': typeof AdminAwardNamesRoute
   '/admin/awards': typeof AdminAwardsRoute
@@ -116,6 +122,7 @@ export interface FileRoutesByFullPath {
   '/admin/stars': typeof AdminStarsRoute
   '/admin/students': typeof AdminStudentsRoute
   '/admin/users': typeof AdminUsersRoute
+  '/research/$paperId': typeof ResearchPaperIdRoute
   '/admin/': typeof AdminIndexRoute
 }
 export interface FileRoutesByTo {
@@ -123,7 +130,7 @@ export interface FileRoutesByTo {
   '/awards': typeof AwardsRoute
   '/leaderboard': typeof LeaderboardRoute
   '/login': typeof LoginRoute
-  '/research': typeof ResearchRoute
+  '/research': typeof ResearchRouteWithChildren
   '/star-of-month': typeof StarOfMonthRoute
   '/admin/award-names': typeof AdminAwardNamesRoute
   '/admin/awards': typeof AdminAwardsRoute
@@ -132,6 +139,7 @@ export interface FileRoutesByTo {
   '/admin/stars': typeof AdminStarsRoute
   '/admin/students': typeof AdminStudentsRoute
   '/admin/users': typeof AdminUsersRoute
+  '/research/$paperId': typeof ResearchPaperIdRoute
   '/admin': typeof AdminIndexRoute
 }
 export interface FileRoutesById {
@@ -141,7 +149,7 @@ export interface FileRoutesById {
   '/awards': typeof AwardsRoute
   '/leaderboard': typeof LeaderboardRoute
   '/login': typeof LoginRoute
-  '/research': typeof ResearchRoute
+  '/research': typeof ResearchRouteWithChildren
   '/star-of-month': typeof StarOfMonthRoute
   '/admin/award-names': typeof AdminAwardNamesRoute
   '/admin/awards': typeof AdminAwardsRoute
@@ -150,6 +158,7 @@ export interface FileRoutesById {
   '/admin/stars': typeof AdminStarsRoute
   '/admin/students': typeof AdminStudentsRoute
   '/admin/users': typeof AdminUsersRoute
+  '/research/$paperId': typeof ResearchPaperIdRoute
   '/admin/': typeof AdminIndexRoute
 }
 export interface FileRouteTypes {
@@ -169,6 +178,7 @@ export interface FileRouteTypes {
     | '/admin/stars'
     | '/admin/students'
     | '/admin/users'
+    | '/research/$paperId'
     | '/admin/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -185,6 +195,7 @@ export interface FileRouteTypes {
     | '/admin/stars'
     | '/admin/students'
     | '/admin/users'
+    | '/research/$paperId'
     | '/admin'
   id:
     | '__root__'
@@ -202,6 +213,7 @@ export interface FileRouteTypes {
     | '/admin/stars'
     | '/admin/students'
     | '/admin/users'
+    | '/research/$paperId'
     | '/admin/'
   fileRoutesById: FileRoutesById
 }
@@ -211,7 +223,7 @@ export interface RootRouteChildren {
   AwardsRoute: typeof AwardsRoute
   LeaderboardRoute: typeof LeaderboardRoute
   LoginRoute: typeof LoginRoute
-  ResearchRoute: typeof ResearchRoute
+  ResearchRoute: typeof ResearchRouteWithChildren
   StarOfMonthRoute: typeof StarOfMonthRoute
 }
 
@@ -272,6 +284,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin/'
       preLoaderRoute: typeof AdminIndexRouteImport
       parentRoute: typeof AdminRoute
+    }
+    '/research/$paperId': {
+      id: '/research/$paperId'
+      path: '/$paperId'
+      fullPath: '/research/$paperId'
+      preLoaderRoute: typeof ResearchPaperIdRouteImport
+      parentRoute: typeof ResearchRoute
     }
     '/admin/users': {
       id: '/admin/users'
@@ -349,13 +368,25 @@ const AdminRouteChildren: AdminRouteChildren = {
 
 const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 
+interface ResearchRouteChildren {
+  ResearchPaperIdRoute: typeof ResearchPaperIdRoute
+}
+
+const ResearchRouteChildren: ResearchRouteChildren = {
+  ResearchPaperIdRoute: ResearchPaperIdRoute,
+}
+
+const ResearchRouteWithChildren = ResearchRoute._addFileChildren(
+  ResearchRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRouteWithChildren,
   AwardsRoute: AwardsRoute,
   LeaderboardRoute: LeaderboardRoute,
   LoginRoute: LoginRoute,
-  ResearchRoute: ResearchRoute,
+  ResearchRoute: ResearchRouteWithChildren,
   StarOfMonthRoute: StarOfMonthRoute,
 }
 export const routeTree = rootRouteImport

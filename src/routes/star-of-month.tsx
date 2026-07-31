@@ -145,28 +145,37 @@ function StarOfMonthPage() {
               return (
                 <article
                   key={s.id}
-                  className="group rounded-[14px] border border-border bg-card overflow-hidden flex flex-col hover:border-amber-500/50 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
+                  className="group rounded-[14px] border border-border bg-card overflow-hidden flex flex-col h-full hover:border-amber-500/50 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
                 >
                   {/* Compact Card Header */}
-                  <div className="p-2.5 sm:p-4 flex flex-col">
-                    {/* Star Badge */}
-                    <div className="flex items-center gap-1 mb-1.5">
-                      <span className="text-[9px] sm:text-[11px] px-2 sm:px-3 py-0.5 rounded-full bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 font-extrabold shadow-sm flex items-center gap-1 truncate">
-                        <Sparkle className="h-3 w-3 shrink-0" /> <span className="truncate">Star — {s.month}</span>
-                      </span>
+                  <div className="p-2.5 sm:p-4 flex flex-col flex-1 justify-between">
+                    <div>
+                      {/* Star Badge */}
+                      <div className="flex items-center gap-1 mb-1.5">
+                        <span className="text-[9px] sm:text-[11px] px-2 sm:px-3 py-0.5 rounded-full bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 font-extrabold shadow-sm flex items-center gap-1 truncate">
+                          <Sparkle className="h-3 w-3 shrink-0" /> <span className="truncate">Star — {s.month}</span>
+                        </span>
+                      </div>
+
+                      {/* Recipient Student & Class Division */}
+                      <div className="pt-1.5 sm:pt-2 border-t border-border/40 mt-0.5">
+                        <p className="text-xs sm:text-base font-extrabold text-blue-600 dark:text-blue-400 truncate">{s.studentName}</p>
+                        <p className="text-[10px] sm:text-xs font-semibold text-muted-foreground mt-0.5 truncate">
+                          {classAndSection}
+                        </p>
+                      </div>
                     </div>
 
-                    {/* Recipient Student & Class Division */}
-                    <div className="pt-1.5 sm:pt-2 border-t border-border/40 mt-0.5">
-                      <p className="text-xs sm:text-base font-extrabold text-blue-600 dark:text-blue-400 truncate">{s.studentName}</p>
-                      <p className="text-[10px] sm:text-xs font-semibold text-muted-foreground mt-0.5 truncate">
-                        {classAndSection}
+                    {/* Description / Citation (only if present) */}
+                    {s.citation && s.citation.trim() ? (
+                      <p className="text-[11px] sm:text-xs text-muted-foreground font-medium leading-relaxed italic mt-2.5 line-clamp-3">
+                        "{s.citation.trim()}"
                       </p>
-                    </div>
+                    ) : null}
                   </div>
 
-                  {/* Square Image with Citation Overlay */}
-                  <div className="relative aspect-square w-full bg-slate-950 overflow-hidden shrink-0">
+                  {/* Square Image Container */}
+                  <div className="relative aspect-square w-full bg-secondary overflow-hidden shrink-0 mt-auto">
                     <SmartImage
                       src={s.photoUrl}
                       alt={s.studentName}
@@ -175,17 +184,6 @@ function StarOfMonthPage() {
                       className="absolute inset-0 w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
                       loading="lazy"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/60 to-transparent" />
-
-                    {/* Award Speech Citation Overlay */}
-                    <div className="absolute inset-0 p-2.5 sm:p-4 flex flex-col justify-end">
-                      <p className="text-amber-400 font-extrabold text-[9px] sm:text-xs uppercase tracking-wider mb-0.5 flex items-center gap-1">
-                        <Sparkle className="h-3 w-3 shrink-0" /> Star Honor
-                      </p>
-                      <p className="text-white text-[10px] sm:text-xs font-medium leading-tight sm:leading-relaxed line-clamp-2 sm:line-clamp-4 italic">
-                        "{s.citation}"
-                      </p>
-                    </div>
                   </div>
                 </article>
               );
