@@ -91,15 +91,15 @@ function LeaderboardPage() {
   return (
     <div className="mx-auto max-w-7xl px-6 pt-6 pb-12">
       {/* Combined Compact Header & Filter Section with Lighter Shadow */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 p-4 sm:p-5 rounded-3xl border border-border/70 bg-card/70 backdrop-blur-md shadow-none">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 p-4 sm:p-5 rounded-3xl border border-border/50 bg-card/70 backdrop-blur-md shadow-none">
         <div>
           <div className="flex items-center gap-2.5 flex-wrap">
             <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight flex items-center gap-2">
-              <Trophy className="h-6 w-6 text-amber-500 shrink-0" /> Leaderboard
+              <Trophy className="h-6 w-6 text-primary shrink-0" /> Leaderboard
             </h1>
             <button
               onClick={() => setShowPointsModal(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-transparent hover:bg-amber-500/10 border border-amber-500/40 text-amber-600 dark:text-amber-400 text-xs font-bold transition-all hover:scale-[1.02]"
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-transparent hover:bg-primary/10 border border-primary/30 text-primary text-xs font-bold transition-all hover:scale-[1.02]"
             >
               <Question className="h-3.5 w-3.5" /> How Points Work
             </button>
@@ -117,7 +117,7 @@ function LeaderboardPage() {
             <select
               value={division}
               onChange={(e) => setDivision(e.target.value as Division | "All")}
-              className="px-3.5 py-1.5 rounded-xl bg-background border border-border text-xs font-bold focus:outline-none focus:ring-2 focus:ring-amber-500/50"
+              className="px-3.5 py-1.5 rounded-xl bg-background border border-border text-xs font-bold focus:outline-none focus:ring-2 focus:ring-primary/40"
             >
               <option value="All">All Divisions</option>
               {DIVISIONS.map((d) => (
@@ -134,7 +134,7 @@ function LeaderboardPage() {
               placeholder="Search student or class..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-8 pr-3 py-1.5 rounded-xl bg-background border border-border text-xs focus:outline-none focus:ring-2 focus:ring-amber-500/50"
+              className="w-full pl-8 pr-3 py-1.5 rounded-xl bg-background border border-border text-xs focus:outline-none focus:ring-2 focus:ring-primary/40"
             />
           </div>
         </div>
@@ -144,13 +144,11 @@ function LeaderboardPage() {
         <CardSkeletonGrid count={6} />
       ) : (
         <div className="space-y-10">
-          {/* Podium Section with Light Border & Minimal Shadow */}
+          {/* Podium Section with Clean Solid Colors (No Gradients) */}
           {hasPodium && (
-            <div className="relative bg-gradient-to-b from-card via-card to-background border border-border/80 rounded-3xl p-5 sm:p-8 shadow-none overflow-hidden">
-              <div className="absolute top-0 right-0 w-96 h-96 bg-amber-500/5 rounded-full blur-3xl pointer-events-none" />
-
+            <div className="relative bg-card border border-border/60 rounded-3xl p-5 sm:p-8 shadow-xs overflow-hidden">
               <h2 className="text-center font-display text-xl font-bold mb-6 text-foreground flex items-center justify-center gap-2">
-                <Crown className="h-5 w-5 text-amber-500" /> Top Achievers
+                <Crown className="h-5 w-5 text-primary" /> Top Achievers
               </h2>
 
               <div className="flex flex-col sm:flex-row items-end justify-center gap-4 sm:gap-6 pt-4 pb-2 max-w-4xl mx-auto">
@@ -170,11 +168,11 @@ function LeaderboardPage() {
                       <p className="font-bold text-sm sm:text-base line-clamp-1">{second.student.name}</p>
                       <p className="text-xs text-muted-foreground">{second.student.division}</p>
                       <div className="flex items-center gap-1.5 mt-1.5 bg-slate-100 dark:bg-slate-800 px-3 py-0.5 rounded-full border border-slate-200 dark:border-slate-700">
-                        <Diamond className="h-3.5 w-3.5 text-cyan-500" />
+                        <Diamond className="h-3.5 w-3.5 text-slate-500" />
                         <span className="text-xs font-extrabold text-slate-700 dark:text-slate-200">{second.points} pts</span>
                       </div>
                     </div>
-                    <div className="w-full h-32 bg-gradient-to-b from-slate-200 to-slate-300 dark:from-slate-700 dark:to-slate-800 rounded-t-2xl flex items-start justify-center pt-3 border-t border-slate-300 dark:border-slate-600">
+                    <div className="w-full h-32 bg-slate-200 dark:bg-slate-700 rounded-t-2xl flex items-start justify-center pt-3 border-t border-slate-300 dark:border-slate-600">
                       <div className="flex flex-col items-center">
                         <Medal className="h-6 w-6 text-slate-700 dark:text-slate-200" />
                         <span className="font-display text-2xl font-extrabold text-slate-700 dark:text-slate-200 mt-0.5">2nd</span>
@@ -183,11 +181,11 @@ function LeaderboardPage() {
                   </div>
                 )}
 
-                {/* #1 Gold */}
+                {/* #1 Gold - Official Client Primary Navy */}
                 {first && (
                   <div className="flex flex-col items-center w-full sm:w-1/3 order-1 sm:order-2 animate-fade-in relative z-10">
                     <div className="flex flex-col items-center mb-3 text-center">
-                      <div className="w-20 h-20 rounded-full overflow-hidden border-4 border-amber-400 mb-1.5 ring-2 ring-amber-400/20 relative bg-slate-900">
+                      <div className="w-20 h-20 rounded-full overflow-hidden border-4 border-primary mb-1.5 ring-2 ring-primary/20 relative bg-slate-900">
                         <SmartImage
                           src={first.student.photoUrl || first.photoUrl}
                           alt={first.student.name}
@@ -198,15 +196,15 @@ function LeaderboardPage() {
                       </div>
                       <p className="font-extrabold text-base sm:text-lg text-foreground line-clamp-1">{first.student.name}</p>
                       <p className="text-xs text-muted-foreground">{first.student.division}</p>
-                      <div className="flex items-center gap-1.5 mt-1.5 bg-amber-500/10 px-3 py-0.5 rounded-full border border-amber-500/20">
-                        <Sparkle className="h-4 w-4 text-amber-500" />
-                        <span className="text-sm font-extrabold text-amber-600 dark:text-amber-400">{first.points} pts</span>
+                      <div className="flex items-center gap-1.5 mt-1.5 bg-primary/10 px-3 py-0.5 rounded-full border border-primary/20">
+                        <Sparkle className="h-4 w-4 text-primary" />
+                        <span className="text-sm font-extrabold text-primary">{first.points} pts</span>
                       </div>
                     </div>
-                    <div className="w-full h-44 bg-gradient-to-b from-amber-400 to-amber-500 rounded-t-2xl flex items-start justify-center pt-3 border-t border-amber-300">
+                    <div className="w-full h-44 bg-primary rounded-t-2xl flex items-start justify-center pt-3 border-t border-primary/80 shadow-md">
                       <div className="flex flex-col items-center">
-                        <Crown className="h-8 w-8 text-slate-950" />
-                        <span className="font-display text-3xl font-extrabold text-slate-950 mt-0.5">1st</span>
+                        <Crown className="h-8 w-8 text-primary-foreground" />
+                        <span className="font-display text-3xl font-extrabold text-primary-foreground mt-0.5">1st</span>
                       </div>
                     </div>
                   </div>
@@ -216,7 +214,7 @@ function LeaderboardPage() {
                 {third && (
                   <div className="flex flex-col items-center w-full sm:w-1/3 order-3 animate-fade-in">
                     <div className="flex flex-col items-center mb-3 text-center">
-                      <div className="w-16 h-16 rounded-full overflow-hidden border-2 border-amber-700/60 mb-1.5 relative bg-slate-900">
+                      <div className="w-16 h-16 rounded-full overflow-hidden border-2 border-slate-400 dark:border-slate-500 mb-1.5 relative bg-slate-900">
                         <SmartImage
                           src={third.student.photoUrl || third.photoUrl}
                           alt={third.student.name}
@@ -227,15 +225,15 @@ function LeaderboardPage() {
                       </div>
                       <p className="font-bold text-sm sm:text-base line-clamp-1">{third.student.name}</p>
                       <p className="text-xs text-muted-foreground">{third.student.division}</p>
-                      <div className="flex items-center gap-1.5 mt-1.5 bg-amber-900/10 px-3 py-0.5 rounded-full border border-amber-700/20">
-                        <Diamond className="h-3.5 w-3.5 text-amber-600" />
-                        <span className="text-xs font-extrabold text-amber-800 dark:text-amber-300">{third.points} pts</span>
+                      <div className="flex items-center gap-1.5 mt-1.5 bg-slate-100 dark:bg-slate-800 px-3 py-0.5 rounded-full border border-slate-200 dark:border-slate-700">
+                        <Diamond className="h-3.5 w-3.5 text-slate-500" />
+                        <span className="text-xs font-extrabold text-slate-700 dark:text-slate-300">{third.points} pts</span>
                       </div>
                     </div>
-                    <div className="w-full h-24 bg-gradient-to-b from-amber-600 to-amber-700 rounded-t-2xl flex items-start justify-center pt-3 border-t border-amber-500">
+                    <div className="w-full h-24 bg-slate-300 dark:bg-slate-600 rounded-t-2xl flex items-start justify-center pt-3 border-t border-slate-400 dark:border-slate-500">
                       <div className="flex flex-col items-center">
-                        <Medal className="h-5 w-5 text-amber-100" />
-                        <span className="font-display text-2xl font-extrabold text-amber-100 mt-0.5">3rd</span>
+                        <Medal className="h-5 w-5 text-slate-800 dark:text-slate-100" />
+                        <span className="font-display text-2xl font-extrabold text-slate-800 dark:text-slate-100 mt-0.5">3rd</span>
                       </div>
                     </div>
                   </div>
@@ -245,15 +243,15 @@ function LeaderboardPage() {
           )}
 
           {/* Full Rankings List without Heavy Shadows */}
-          <div className="bg-card border border-border/80 rounded-3xl p-6 overflow-hidden">
+          <div className="bg-card border border-border/60 rounded-3xl p-6 overflow-hidden">
             <h3 className="font-display text-xl font-bold mb-6 text-foreground">Rankings</h3>
 
             {leaderboardWithRanks.length > 0 ? (
-              <div className="divide-y divide-border/60">
+              <div className="divide-y divide-border/40">
                 {leaderboardWithRanks.map((item) => (
                   <div key={item.student.id} className="py-4 flex items-center justify-between gap-4 hover:bg-secondary/30 px-4 rounded-xl transition-colors">
                     <div className="flex items-center gap-4 min-w-0">
-                      <span className={`w-8 text-center font-display text-lg font-bold shrink-0 ${item.rank <= 3 ? "text-amber-500" : "text-muted-foreground"}`}>
+                      <span className={`w-8 text-center font-display text-lg font-bold shrink-0 ${item.rank === 1 ? "text-primary font-black" : item.rank <= 3 ? "text-foreground font-bold" : "text-muted-foreground"}`}>
                         #{item.rank}
                       </span>
                       <div className="w-10 h-10 rounded-full overflow-hidden border border-border shrink-0 bg-slate-900 relative">
@@ -274,11 +272,11 @@ function LeaderboardPage() {
                     <div className="flex items-center gap-6 shrink-0">
                       <div className="hidden sm:flex items-center gap-4 text-xs text-muted-foreground">
                         <span>{item.awardsCount} awards</span>
-                        {item.starsCount > 0 && <span className="text-amber-500 font-semibold">{item.starsCount} Stars</span>}
+                        {item.starsCount > 0 && <span className="text-primary font-semibold">{item.starsCount} Stars</span>}
                       </div>
-                      <div className="flex items-center gap-1.5 bg-amber-500/10 px-3.5 py-1.5 rounded-full border border-amber-500/20">
-                        <Diamond className="h-3.5 w-3.5 text-amber-500" />
-                        <span className="text-sm font-extrabold text-amber-600 dark:text-amber-400">{item.points} pts</span>
+                      <div className="flex items-center gap-1.5 bg-primary/10 px-3.5 py-1.5 rounded-full border border-primary/20">
+                        <Diamond className="h-3.5 w-3.5 text-primary" />
+                        <span className="text-sm font-extrabold text-primary">{item.points} pts</span>
                       </div>
                     </div>
                   </div>
@@ -302,7 +300,7 @@ function LeaderboardPage() {
               <X className="h-4 w-4" />
             </button>
 
-            <div className="flex items-center gap-2 text-amber-500 font-extrabold text-xs uppercase tracking-wider mb-2">
+            <div className="flex items-center gap-2 text-primary font-extrabold text-xs uppercase tracking-wider mb-2">
               <Trophy className="h-4 w-4" /> Victory Point System
             </div>
             <h2 className="font-display text-2xl font-extrabold text-foreground tracking-tight">
@@ -313,7 +311,7 @@ function LeaderboardPage() {
             </p>
 
             <div className="space-y-3 mb-6">
-              <div className="flex items-center justify-between p-3 rounded-2xl bg-amber-500/10 border border-amber-500/20">
+              <div className="flex items-center justify-between p-3 rounded-2xl bg-primary/10 border border-primary/20">
                 <div className="flex items-center gap-3">
                   <span className="text-xl">🌟</span>
                   <div>
@@ -321,7 +319,7 @@ function LeaderboardPage() {
                     <p className="text-xs text-muted-foreground">Crown honor for monthly division spotlight</p>
                   </div>
                 </div>
-                <span className="font-display font-extrabold text-amber-500 text-base">50 pts</span>
+                <span className="font-display font-extrabold text-primary text-base">50 pts</span>
               </div>
 
               <div className="flex items-center justify-between p-3 rounded-2xl bg-secondary/50 border border-border">
@@ -332,7 +330,7 @@ function LeaderboardPage() {
                     <p className="text-xs text-muted-foreground">Top competition winner</p>
                   </div>
                 </div>
-                <span className="font-display font-extrabold text-amber-600 dark:text-amber-400 text-base">100 pts</span>
+                <span className="font-display font-extrabold text-primary text-base">100 pts</span>
               </div>
 
               <div className="flex items-center justify-between p-3 rounded-2xl bg-secondary/50 border border-border">
@@ -343,7 +341,7 @@ function LeaderboardPage() {
                     <p className="text-xs text-muted-foreground">Runner up honor</p>
                   </div>
                 </div>
-                <span className="font-display font-extrabold text-slate-600 dark:text-slate-300 text-base">75 pts</span>
+                <span className="font-display font-extrabold text-slate-700 dark:text-slate-300 text-base">75 pts</span>
               </div>
 
               <div className="flex items-center justify-between p-3 rounded-2xl bg-secondary/50 border border-border">
@@ -354,7 +352,7 @@ function LeaderboardPage() {
                     <p className="text-xs text-muted-foreground">Third place position</p>
                   </div>
                 </div>
-                <span className="font-display font-extrabold text-amber-700 dark:text-amber-500 text-base">50 pts</span>
+                <span className="font-display font-extrabold text-slate-600 dark:text-slate-400 text-base">50 pts</span>
               </div>
 
               <div className="flex items-center justify-between p-3 rounded-2xl bg-secondary/50 border border-border">
@@ -365,11 +363,11 @@ function LeaderboardPage() {
                     <p className="text-xs text-muted-foreground">Commendation recognition</p>
                   </div>
                 </div>
-                <span className="font-display font-extrabold text-blue-500 text-base">25 pts</span>
+                <span className="font-display font-extrabold text-primary/80 text-base">25 pts</span>
               </div>
             </div>
 
-            <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-xs text-muted-foreground">
+            <div className="p-3.5 rounded-2xl bg-secondary/60 border border-border text-xs text-muted-foreground">
               <p className="font-bold text-foreground mb-0.5">📊 Tied Rankings Rule:</p>
               Students who achieve identical point totals share the exact same rank position on the Leaderboard.
             </div>

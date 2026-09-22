@@ -32,7 +32,6 @@ const empty = (): Omit<Star, "id"> => ({
   studentId: undefined,
   month: currentMonthLabel(),
   studentName: "",
-  citation: "",
   photoUrl: "",
 });
 
@@ -77,41 +76,64 @@ function StarsAdmin() {
   }
 
   return (
-    <div className="px-8 py-10 max-w-6xl">
-      <div className="flex items-end justify-between mb-8 gap-4 flex-wrap">
+    <div className="px-8 py-10 max-w-5xl">
+      <div className="flex items-end justify-between mb-8">
         <div>
           <h1 className="font-display text-4xl">Star of the Month</h1>
-          <p className="mt-2 text-muted-foreground">One spotlight per division per month.</p>
+          <p className="mt-2 text-muted-foreground">Monthly spotlight students across divisions.</p>
         </div>
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
-            <Button onClick={startCreate}><Plus className="h-4 w-4" /> New star</Button>
+            <Button onClick={startCreate}>
+              <Plus className="h-4 w-4 mr-2" /> New star
+            </Button>
           </DialogTrigger>
           <DialogContent className="max-w-2xl">
             <DialogHeader>
               <DialogTitle>{editing ? "Edit star" : "New star"}</DialogTitle>
             </DialogHeader>
             <div className="grid md:grid-cols-2 gap-5">
-              <ImageUpload value={draft.photoUrl} onChange={(v) => setDraft({ ...draft, photoUrl: v })} label="Student photo" aspect="aspect-square" />
-              <div className="space-y-3">
+              <div className="space-y-4">
+                <ImageUpload value={draft.photoUrl} onChange={(url) => setDraft({ ...draft, photoUrl: url })} label="Student Photo" fallbackName={draft.studentName} />
+              </div>
+              <div className="space-y-4">
                 <div className="space-y-1.5">
-                  <Label>Student name</Label>
+                  <Label>Student</Label>
                   <StudentCombobox
                     value={draft.studentName}
-                    onChange={(val) => setDraft({ ...draft, studentName: val, studentId: undefined })}
-                    onSelectStudent={(s) => setDraft({ ...draft, studentName: s.name, studentId: s.id, division: s.division, section: s.section, photoUrl: draft.photoUrl || s.photoUrl || "" })}
+                    division={draft.division}
+                    section={draft.section}
+                    photoUrl={draft.photoUrl}
+                    onSelect={(stu) => {
+                      if (stu) {
+                        setDraft({
+                          ...draft,
+                          studentName: stu.name,
+                          studentId: stu.id,
+                          division: stu.division,
+                          section: stu.section,
+                          photoUrl: stu.photoUrl || draft.photoUrl,
+                        });
+                      }
+                    }}
+                    onChange={(val) => {
+                      setDraft({
+                        ...draft,
+                        studentName: val,
+                        studentId: undefined,
+                      });
+                    }}
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-1.5">
                     <Label>Division</Label>
-                    <select
-                      value={draft.division}
-                      onChange={(e) => setDraft({ ...draft, division: e.target.value as Division })}
-                      className="w-full h-9 rounded-md border border-input bg-transparent px-3 text-sm"
-                    >
-                      {DIVISIONS.map((d) => <option key={d} value={d}>{d}</option>)}
-                    </select>
+                    <Select value={draft.division} onValueChange={(v) => setDraft({ ...draft, division: v as Division })}>
+                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        {DIVISIONS.map((d) => <SelectItem key={d} value={d}>{d}</SelectItem>)}
+                      </SelectContent>
+                    </Select>
                   </div>
                   <div className="space-y-1.5">
                     <Label>Section (Optional)</Label>
@@ -126,10 +148,6 @@ function StarsAdmin() {
                   <Label>Month</Label>
                   <Input value={draft.month} onChange={(e) => setDraft({ ...draft, month: e.target.value })} placeholder="e.g. April 2026" />
                 </div>
-              </div>
-              <div className="md:col-span-2 space-y-1.5">
-                <Label>Citation</Label>
-                <Textarea value={draft.citation} onChange={(e) => setDraft({ ...draft, citation: e.target.value })} rows={3} />
               </div>
             </div>
             <DialogFooter>
@@ -148,7 +166,6 @@ function StarsAdmin() {
               <TableHead>Student Name</TableHead>
               <TableHead>Division</TableHead>
               <TableHead>Month</TableHead>
-              <TableHead>Citation</TableHead>
               <TableHead className="text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
@@ -165,9 +182,6 @@ function StarsAdmin() {
                   {s.division} {s.section && `- ${s.section}`}
                 </TableCell>
                 <TableCell className="text-muted-foreground text-sm whitespace-nowrap">{s.month}</TableCell>
-                <TableCell className="max-w-[200px]">
-                  <p className="text-sm text-muted-foreground line-clamp-2">{s.citation}</p>
-                </TableCell>
                 <TableCell className="text-right">
                   <div className="flex justify-end gap-1">
                     <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => startEdit(s)} title="Edit">

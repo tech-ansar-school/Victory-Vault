@@ -23,7 +23,7 @@ export const Route = createFileRoute("/awards")({
   head: () => ({
     meta: [
       { title: "Awards Showcase — Victory" },
-      { name: "description", content: "Student awards, prize honors, and citations." },
+      { name: "description", content: "Student awards, prize honors, and achievements." },
     ],
   }),
 });
@@ -39,11 +39,11 @@ function getPrizeGrade(prize: string) {
 function getPrizeBadgeStyle(grade: string) {
   switch (grade) {
     case "gold":
-      return "bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 font-extrabold shadow-sm";
+      return "bg-primary text-primary-foreground font-bold shadow-xs";
     case "silver":
-      return "bg-gradient-to-r from-slate-300 to-slate-400 text-slate-950 font-extrabold shadow-sm";
+      return "bg-slate-200 text-slate-800 dark:bg-slate-700 dark:text-slate-100 font-bold shadow-xs";
     case "bronze":
-      return "bg-gradient-to-r from-amber-700 to-amber-800 text-amber-100 font-extrabold shadow-sm";
+      return "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 font-semibold border border-border";
     default:
       return "bg-secondary text-secondary-foreground font-semibold";
   }
@@ -73,7 +73,7 @@ function AwardsPage() {
   );
   const hasSubcategories = (selectedAwardName?.subcategories ?? []).length > 0;
 
-  // Sorted Award Program List
+  // Sort award tabs by recency
   const sortedAwardNames = useMemo(() => {
     const latestDate = new Map<string, number>();
     awards.forEach((a) => {
@@ -81,7 +81,12 @@ function AwardsPage() {
       const current = latestDate.get(a.awardNameId) || 0;
       if (ts > current) latestDate.set(a.awardNameId, ts);
     });
+
     return [...awardNames].sort((a, b) => {
+      const countA = awards.filter((x) => x.awardNameId === a.id).length;
+      const countB = awards.filter((x) => x.awardNameId === b.id).length;
+      if (countA > 0 && countB === 0) return -1;
+      if (countB > 0 && countA === 0) return 1;
       const dateA = latestDate.get(a.id) || 0;
       const dateB = latestDate.get(b.id) || 0;
       if (dateA !== dateB) return dateB - dateA;
@@ -89,13 +94,13 @@ function AwardsPage() {
     });
   }, [awardNames, awards]);
 
-  // Filtered Awards
+  // Combined Filters
   const filteredAwards = useMemo(() => {
     return awards
       .filter((w) => {
         const matchesAwn = awardNameId === "All" || w.awardNameId === awardNameId;
         const matchesDiv = division === "All" || w.division === division;
-        const matchesSub = subcategoryFilter === "All" || w.subcategory === subcategoryFilter;
+        const matchesSub = subcategoryFilter === "All" || (w.subcategory && w.subcategory === subcategoryFilter);
 
         const grade = getPrizeGrade(w.prize);
         const matchesTier =
@@ -109,7 +114,6 @@ function AwardsPage() {
         const matchesSearch =
           !q ||
           w.recipientName.toLowerCase().includes(q) ||
-          (w.citation || "").toLowerCase().includes(q) ||
           w.prize.toLowerCase().includes(q) ||
           w.division.toLowerCase().includes(q) ||
           (w.subcategory || "").toLowerCase().includes(q) ||
@@ -138,19 +142,14 @@ function AwardsPage() {
   return (
     <div className="min-h-screen bg-background pb-6">
       {/* Hero Header */}
-      <section className="relative overflow-hidden border-b border-border/60 bg-gradient-to-b from-secondary/30 via-background to-background pt-8 pb-6">
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[200px] bg-amber-500/10 dark:bg-amber-500/5 rounded-full blur-3xl pointer-events-none" />
-
-        <div className="relative mx-auto max-w-7xl px-6">
+      <section className="border-b border-border/60 bg-card/60 pt-8 pb-6">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-600 dark:text-amber-400 text-xs font-bold uppercase tracking-wider mb-2">
-              <Trophy className="h-4 w-4" /> Victory Vault
-            </div>
             <h1 className="font-display text-3xl sm:text-5xl font-extrabold text-foreground tracking-tight leading-[1.1]">
-              Student Awards & Citations
+              Student Awards & Honors
             </h1>
             <p className="mt-1.5 text-xs sm:text-base text-muted-foreground leading-relaxed">
-              Browse award honors, category sub-sections, and recipient citations across every division.
+              Browse award honors, category competitions, and student achievements across every division.
             </p>
           </div>
         </div>
@@ -166,11 +165,10 @@ function AwardsPage() {
                 setAwardNameId("All");
                 setSubcategoryFilter("All");
               }}
-              className={`shrink-0 snap-start px-4 sm:px-5 py-2 rounded-xl sm:rounded-2xl text-xs sm:text-sm font-bold transition-all border ${
-                awardNameId === "All"
-                  ? "bg-primary text-primary-foreground border-primary shadow-md scale-105"
-                  : "bg-card border-border text-muted-foreground hover:text-foreground hover:bg-secondary/60"
-              }`}
+              className={`shrink-0 snap-start px-4 sm:px-5 py-2 rounded-xl sm:rounded-2xl text-xs sm:text-sm font-bold transition-all border ${awardNameId === "All"
+                ? "bg-primary text-primary-foreground border-primary shadow-md scale-105"
+                : "bg-card border-border/70 text-muted-foreground hover:text-foreground hover:bg-secondary/60"
+                }`}
             >
               All Awards ({awards.length})
             </button>
@@ -183,11 +181,10 @@ function AwardsPage() {
                     setAwardNameId(awn.id);
                     setSubcategoryFilter("All");
                   }}
-                  className={`shrink-0 snap-start px-4 sm:px-5 py-2 rounded-xl sm:rounded-2xl text-xs sm:text-sm font-bold transition-all border ${
-                    awardNameId === awn.id
-                      ? "bg-primary text-primary-foreground border-primary shadow-md scale-105"
-                      : "bg-card border-border text-muted-foreground hover:text-foreground hover:bg-secondary/60"
-                  }`}
+                  className={`shrink-0 snap-start px-4 sm:px-5 py-2 rounded-xl sm:rounded-2xl text-xs sm:text-sm font-bold transition-all border ${awardNameId === awn.id
+                    ? "bg-primary text-primary-foreground border-primary shadow-md scale-105"
+                    : "bg-card border-border/70 text-muted-foreground hover:text-foreground hover:bg-secondary/60"
+                    }`}
                 >
                   {awn.name} ({count})
                 </button>
@@ -203,11 +200,10 @@ function AwardsPage() {
               </span>
               <button
                 onClick={() => setSubcategoryFilter("All")}
-                className={`shrink-0 px-3 py-1 rounded-full text-[11px] sm:text-xs font-semibold border transition-colors ${
-                  subcategoryFilter === "All"
-                    ? "bg-accent text-accent-foreground border-accent"
-                    : "bg-card border-border text-muted-foreground hover:bg-secondary"
-                }`}
+                className={`shrink-0 px-3 py-1 rounded-full text-[11px] sm:text-xs font-semibold border transition-colors ${subcategoryFilter === "All"
+                  ? "bg-accent text-accent-foreground border-accent"
+                  : "bg-card border-border/70 text-muted-foreground hover:bg-secondary"
+                  }`}
               >
                 All {selectedAwardName?.name}
               </button>
@@ -215,11 +211,10 @@ function AwardsPage() {
                 <button
                   key={sub}
                   onClick={() => setSubcategoryFilter(sub)}
-                  className={`shrink-0 px-3 py-1 rounded-full text-[11px] sm:text-xs font-semibold border transition-colors ${
-                    subcategoryFilter === sub
-                      ? "bg-accent text-accent-foreground border-accent"
-                      : "bg-card border-border text-muted-foreground hover:bg-secondary"
-                  }`}
+                  className={`shrink-0 px-3 py-1 rounded-full text-[11px] sm:text-xs font-semibold border transition-colors ${subcategoryFilter === sub
+                    ? "bg-accent text-accent-foreground border-accent"
+                    : "bg-card border-border/70 text-muted-foreground hover:bg-secondary"
+                    }`}
                 >
                   {sub}
                 </button>
@@ -228,7 +223,7 @@ function AwardsPage() {
           )}
 
           {/* Compact Single-Row Toolbar for Mobile (Search & Division Filter in One Line) */}
-          <div className="flex items-center gap-2 p-2.5 sm:p-4 rounded-2xl border border-border bg-card shadow-sm">
+          <div className="flex items-center gap-2 p-2.5 sm:p-4 rounded-2xl border border-border/70 bg-card shadow-xs">
             {/* Search Input takes available width */}
             <div className="relative flex-1 min-w-0">
               <MagnifyingGlass className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 sm:h-4 sm:w-4 text-muted-foreground" />
@@ -237,7 +232,7 @@ function AwardsPage() {
                 placeholder="Search students..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-8 pr-2.5 py-1.5 rounded-xl bg-background border border-border text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary/50"
+                className="w-full pl-8 pr-2.5 py-1.5 rounded-xl bg-background border border-border/70 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary/50"
               />
             </div>
 
@@ -245,7 +240,7 @@ function AwardsPage() {
             <select
               value={division}
               onChange={(e) => setDivision(e.target.value as Division | "All")}
-              className="px-2 sm:px-3.5 py-1.5 rounded-xl bg-background border border-border text-xs sm:text-sm font-bold shrink-0 focus:outline-none focus:ring-2 focus:ring-primary/50"
+              className="px-2 sm:px-3.5 py-1.5 rounded-xl bg-background border border-border/70 text-xs sm:text-sm font-bold shrink-0 focus:outline-none focus:ring-2 focus:ring-primary/50"
             >
               <option value="All">All Divisions</option>
               {DIVISIONS.map((d) => (
@@ -257,42 +252,38 @@ function AwardsPage() {
             <select
               value={prizeTier}
               onChange={(e) => setPrizeTier(e.target.value)}
-              className="hidden md:block px-3.5 py-1.5 rounded-xl bg-background border border-border text-sm font-medium focus:outline-none focus:ring-2 focus:ring-primary/50"
+              className="hidden md:block px-3.5 py-1.5 rounded-xl bg-background border border-border/70 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-primary/50 shrink-0"
             >
-              <option value="All">All Prize Tiers</option>
+              <option value="All">All Tiers</option>
               <option value="gold">🥇 1st Prize / Gold</option>
               <option value="silver">🥈 2nd Prize / Silver</option>
               <option value="bronze">🥉 3rd Prize / Bronze</option>
-              <option value="special">⭐ Special Mentions</option>
+              <option value="special">⭐ Special Mention</option>
             </select>
 
-            {activeFiltersCount > 0 && (
-              <Button variant="ghost" size="sm" onClick={resetFilters} className="text-xs text-muted-foreground hover:text-foreground px-2">
-                <X className="h-3.5 w-3.5" />
-              </Button>
-            )}
-
-            {/* View Mode Switcher - hidden on mobile */}
-            <div className="hidden md:flex items-center gap-1 bg-secondary/50 p-1 rounded-xl border border-border shrink-0">
+            {/* View Mode Toggle */}
+            <div className="flex items-center rounded-xl border border-border/70 bg-background p-0.5 shrink-0">
               <button
                 onClick={() => setViewMode("grid")}
-                className={`p-1.5 rounded-lg text-sm font-medium transition-all ${
-                  viewMode === "grid" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
-                }`}
+                className={`p-1.5 rounded-lg transition-colors ${viewMode === "grid" ? "bg-card text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground"}`}
                 title="Grid view"
               >
                 <SquaresFour className="h-4 w-4" />
               </button>
               <button
                 onClick={() => setViewMode("list")}
-                className={`p-1.5 rounded-lg text-sm font-medium transition-all ${
-                  viewMode === "list" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
-                }`}
+                className={`p-1.5 rounded-lg transition-colors ${viewMode === "list" ? "bg-card text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground"}`}
                 title="List view"
               >
                 <Rows className="h-4 w-4" />
               </button>
             </div>
+
+            {activeFiltersCount > 0 && (
+              <Button variant="ghost" size="sm" onClick={resetFilters} className="text-xs text-muted-foreground hover:text-foreground px-2">
+                <X className="h-3.5 w-3.5" />
+              </Button>
+            )}
           </div>
         </div>
 
@@ -319,45 +310,29 @@ function AwardsPage() {
                 return (
                   <article
                     key={w.id}
-                    className="group rounded-[14px] border border-border bg-card overflow-hidden flex flex-col h-full hover:border-amber-500/50 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
+                    className="group rounded-[14px] border border-primary/25 dark:border-primary/40 bg-card overflow-hidden flex flex-col h-full transition-all duration-300 hover:border-primary hover:-translate-y-1 hover:shadow-lg hover:shadow-primary/10"
                   >
-                    {/* Compact Card Header */}
-                    <div className="p-2.5 sm:p-4 flex flex-col flex-1 justify-between">
-                      <div>
-                        {/* Top Prize Badge */}
-                        <div className="flex items-center gap-2 mb-1">
-                          <span className={`text-[9px] sm:text-[11px] px-2 sm:px-3 py-0.5 rounded-full ${badgeStyle}`}>
-                            {w.prize}
+                    {/* Upper Portion: Position & Competition Name (with Category) in a Flex Column */}
+                    <div className="px-3 py-2.5 sm:px-3.5 sm:py-3 flex flex-col gap-1.5 border-b border-primary/15 dark:border-primary/30 bg-card shrink-0">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className={`text-[9px] sm:text-[10px] px-2.5 py-0.5 rounded-full ${badgeStyle} tracking-wide font-extrabold shrink-0`}>
+                          {w.prize}
+                        </span>
+                        {w.sectionLabel ? (
+                          <span className="text-[10px] sm:text-[11px] font-bold text-muted-foreground truncate">
+                            {w.sectionLabel}
                           </span>
-                        </div>
-
-                        {/* Main Award Category / Name + Subcategory */}
-                        <h3 className="font-display text-xs sm:text-xl font-bold leading-tight text-foreground mb-1 line-clamp-2">
-                          {awn?.name || "Award"}
-                          {w.subcategory ? (
-                            <span className="text-muted-foreground font-normal text-[11px] sm:text-base"> — {w.subcategory}</span>
-                          ) : null}
-                        </h3>
-
-                        {/* Recipient Student, Class Division & Section Label */}
-                        <div className="pt-1.5 sm:pt-2 border-t border-border/40 mt-0.5">
-                          <p className="text-xs sm:text-sm font-extrabold text-blue-600 dark:text-blue-400 truncate">{w.recipientName}</p>
-                          <p className="text-[10px] sm:text-xs font-semibold text-muted-foreground mt-0.5 truncate">
-                            {classAndSection}
-                            {w.sectionLabel ? <span className="text-foreground/90 font-bold"> • {w.sectionLabel}</span> : null}
-                          </p>
-                        </div>
+                        ) : null}
                       </div>
-
-                      {/* Description / Citation (only if present) */}
-                      {w.citation && w.citation.trim() ? (
-                        <p className="text-[11px] sm:text-xs text-muted-foreground font-medium leading-relaxed italic mt-2.5 line-clamp-3">
-                          "{w.citation.trim()}"
-                        </p>
-                      ) : null}
+                      <h3 className="font-extrabold text-xs sm:text-sm text-foreground line-clamp-1 leading-snug">
+                        {awn?.name || "Award"}
+                        {w.subcategory ? (
+                          <span className="text-muted-foreground font-medium"> — {w.subcategory}</span>
+                        ) : null}
+                      </h3>
                     </div>
 
-                    {/* Square Image Container */}
+                    {/* Image Container with Floating iOS Glassmorphism Focus Area at Bottom */}
                     <div className="relative aspect-square w-full bg-secondary overflow-hidden shrink-0 mt-auto">
                       <SmartImage
                         src={w.photoUrl}
@@ -367,6 +342,16 @@ function AwardsPage() {
                         className="absolute inset-0 w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
                         loading="lazy"
                       />
+
+                      {/* Floating iOS Glassmorphism Focus Card for Student Name & Info */}
+                      <div className="absolute bottom-2 left-2 right-2 sm:bottom-2.5 sm:left-2.5 sm:right-2.5 z-10 p-2 sm:p-2.5 rounded-xl bg-white/85 dark:bg-slate-950/85 backdrop-blur-xl border border-white/70 dark:border-white/15 shadow-md transition-all duration-300 group-hover:bg-white/95 dark:group-hover:bg-slate-950/95 group-hover:shadow-lg">
+                        <p className="text-xs sm:text-sm font-extrabold text-foreground truncate group-hover:text-primary transition-colors">
+                          {w.recipientName}
+                        </p>
+                        <p className="text-[10px] sm:text-xs font-semibold text-muted-foreground mt-0.5 truncate">
+                          {classAndSection}
+                        </p>
+                      </div>
                     </div>
                   </article>
                 );
@@ -374,8 +359,8 @@ function AwardsPage() {
             </div>
           ) : (
             /* List View */
-            <div className="bg-card border border-border rounded-[14px] overflow-hidden shadow-sm">
-              <div className="divide-y divide-border/60">
+            <div className="bg-card border border-primary/25 dark:border-primary/40 rounded-[14px] overflow-hidden shadow-xs">
+              <div className="divide-y divide-slate-200 dark:divide-slate-800">
                 {filteredAwards.map((w) => {
                   const awn = awardNames.find((c) => c.id === w.awardNameId);
                   const grade = getPrizeGrade(w.prize);
@@ -388,7 +373,7 @@ function AwardsPage() {
                       className="p-3 sm:p-5 flex items-center justify-between gap-3 hover:bg-secondary/40 transition-colors"
                     >
                       <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-11 h-11 sm:w-14 sm:h-14 rounded-xl overflow-hidden bg-slate-900 shrink-0 border border-border relative">
+                        <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-xl overflow-hidden bg-slate-900 shrink-0 border border-primary/30 relative">
                           <SmartImage
                             src={w.photoUrl}
                             alt={w.recipientName}
@@ -397,16 +382,23 @@ function AwardsPage() {
                             className="w-full h-full object-cover"
                           />
                         </div>
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-2 flex-wrap mb-0.5">
-                            <p className="font-extrabold text-foreground text-xs sm:text-base truncate">{w.recipientName}</p>
-                            <span className={`text-[9px] sm:text-[10px] px-2 py-0.5 rounded-full ${badgeStyle}`}>{w.prize}</span>
+                        <div className="flex flex-col gap-0.5 min-w-0">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className={`text-[9px] sm:text-[10px] px-2.5 py-0.5 rounded-full ${badgeStyle} font-extrabold w-fit`}>
+                              {w.prize}
+                            </span>
+                            {w.sectionLabel ? (
+                              <span className="text-[10px] font-bold text-muted-foreground">
+                                {w.sectionLabel}
+                              </span>
+                            ) : null}
                           </div>
-                          <p className="text-[11px] sm:text-xs text-muted-foreground truncate font-medium">
-                            <span className="text-foreground font-bold">{awn?.name || "Award"}{w.subcategory ? ` — ${w.subcategory}` : ""}</span> • {classAndSection}{w.sectionLabel ? ` • ${w.sectionLabel}` : ""}
+                          <p className="font-extrabold text-xs sm:text-sm text-foreground truncate mt-0.5">
+                            {awn?.name || "Award"}
+                            {w.subcategory ? <span className="text-muted-foreground font-medium"> — {w.subcategory}</span> : null}
                           </p>
-                          <p className="text-[10px] sm:text-xs text-foreground/80 italic mt-0.5 line-clamp-1">
-                            "{w.citation}"
+                          <p className="text-[11px] sm:text-xs text-muted-foreground truncate font-medium">
+                            <span className="text-foreground font-bold">{w.recipientName}</span> • {classAndSection}
                           </p>
                         </div>
                       </div>

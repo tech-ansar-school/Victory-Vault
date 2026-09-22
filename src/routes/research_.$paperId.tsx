@@ -73,7 +73,7 @@ function ResearchDetailPage() {
         {/* Paper Main Header Title */}
         <div className="space-y-4">
           <div className="flex items-center gap-3 text-xs text-muted-foreground flex-wrap">
-            <span className="inline-flex items-center gap-1.5 bg-amber-500/10 text-amber-600 dark:text-amber-400 px-3 py-1 rounded-full font-bold">
+            <span className="inline-flex items-center gap-1.5 bg-primary/10 text-primary px-3 py-1 rounded-full font-bold">
               <BookOpen className="h-3.5 w-3.5" /> Peer-Reviewed Paper
             </span>
             <span className="inline-flex items-center gap-1">
@@ -88,7 +88,7 @@ function ResearchDetailPage() {
           {/* Author Metadata Card */}
           <div className="p-4 rounded-2xl bg-card border border-border flex items-center justify-between gap-4 flex-wrap">
             <div className="flex items-center gap-3">
-              <div className="h-11 w-11 rounded-full bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center font-bold text-lg border border-amber-500/30">
+              <div className="h-11 w-11 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold text-lg border border-primary/20">
                 {paper.author.charAt(0).toUpperCase()}
               </div>
               <div>
@@ -120,10 +120,10 @@ function ResearchDetailPage() {
         )}
 
         {/* Rich Abstract & Detailed Description Section */}
-        <section className="p-6 sm:p-8 rounded-2xl border border-border bg-card shadow-sm space-y-4">
+        <section className="p-6 sm:p-8 rounded-2xl border border-border bg-card shadow-xs space-y-4">
           <div className="border-b border-border pb-3">
             <h2 className="font-display text-xl sm:text-2xl font-bold text-foreground flex items-center gap-2">
-              <FileText className="h-5 w-5 text-amber-500" /> Abstract & Research Details
+              <FileText className="h-5 w-5 text-primary" /> Abstract & Research Details
             </h2>
           </div>
           <div className="prose dark:prose-invert max-w-none pt-2">

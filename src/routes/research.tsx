@@ -74,7 +74,7 @@ function ResearchPage() {
       <header className="mb-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="max-w-3xl">
           <h1 className="font-display text-4xl sm:text-6xl font-extrabold text-foreground flex items-center gap-3">
-            <BookOpen className="h-10 w-10 text-amber-500 shrink-0" />
+            <BookOpen className="h-10 w-10 text-primary shrink-0" />
             Research Library
           </h1>
           <p className="mt-3 text-sm sm:text-base text-muted-foreground leading-relaxed">
@@ -187,7 +187,7 @@ function ResearchPage() {
             {filtered.map((p) => (
               <article
                 key={p.id}
-                className="p-6 sm:p-8 rounded-2xl border border-border bg-card hover:border-amber-500/50 transition-all duration-300 shadow-sm hover:shadow-md"
+                className="p-6 sm:p-8 rounded-2xl border border-border bg-card hover:border-primary/50 transition-all duration-300 shadow-xs hover:shadow-md"
               >
                 <div className="flex items-center gap-3 text-xs text-muted-foreground mb-3 flex-wrap">
                   <span className="px-3 py-1 rounded-full bg-secondary text-secondary-foreground font-bold">
@@ -201,7 +201,7 @@ function ResearchPage() {
                   params={{ paperId: p.id }}
                   className="group block"
                 >
-                  <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-foreground group-hover:text-amber-500 transition-colors">
+                  <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-foreground group-hover:text-primary transition-colors">
                     {p.title}
                   </h2>
                 </Link>

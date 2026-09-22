@@ -59,7 +59,7 @@ const empty = (): Omit<Paper, "id"> => ({
 const STATUS_BADGES: Record<PaperStatus, { label: string; style: string; icon: any }> = {
   pending: {
     label: "Pending Review",
-    style: "bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/30",
+    style: "bg-primary/10 text-primary border border-primary/20",
     icon: Clock,
   },
   approved: {
@@ -121,7 +121,7 @@ function ResearchAdmin() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-6 border-b border-border">
         <div>
           <h1 className="font-display text-3xl sm:text-4xl font-extrabold text-foreground flex items-center gap-3">
-            <BookOpen className="h-8 w-8 text-amber-500 shrink-0" /> Research Approvals & Submissions
+            <BookOpen className="h-8 w-8 text-primary shrink-0" /> Research Approvals & Submissions
           </h1>
           <p className="mt-2 text-xs sm:text-sm text-muted-foreground">
             Review uploaded faculty research PDFs, read rich text abstracts, and approve or reject submissions.
@@ -277,11 +277,11 @@ function ResearchAdmin() {
           <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Total Papers</p>
           <p className="text-2xl sm:text-3xl font-extrabold text-foreground mt-1">{papers.length}</p>
         </div>
-        <div className="p-4 rounded-2xl border border-amber-500/30 bg-amber-500/5">
-          <p className="text-xs font-semibold text-amber-600 dark:text-amber-400 uppercase tracking-wider flex items-center gap-1">
+        <div className="p-4 rounded-2xl border border-primary/20 bg-primary/5">
+          <p className="text-xs font-semibold text-primary uppercase tracking-wider flex items-center gap-1">
             <Clock className="h-3.5 w-3.5" /> Pending Review
           </p>
-          <p className="text-2xl sm:text-3xl font-extrabold text-amber-600 dark:text-amber-400 mt-1">{pendingCount}</p>
+          <p className="text-2xl sm:text-3xl font-extrabold text-primary mt-1">{pendingCount}</p>
         </div>
         <div className="p-4 rounded-2xl border border-emerald-500/30 bg-emerald-500/5">
           <p className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider flex items-center gap-1">
@@ -331,8 +331,8 @@ function ResearchAdmin() {
               key={p.id}
               className={`p-5 sm:p-6 rounded-2xl border transition-all duration-300 ${
                 isPending
-                  ? "border-amber-500/50 bg-amber-500/5 dark:bg-amber-500/10 shadow-md"
-                  : "border-border bg-card shadow-sm hover:border-amber-500/40"
+                  ? "border-primary/40 bg-primary/5 shadow-xs"
+                  : "border-border bg-card shadow-xs hover:border-primary/40"
               }`}
             >
               <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
@@ -348,7 +348,7 @@ function ResearchAdmin() {
                         className="w-full h-full object-cover"
                       />
                     ) : (
-                      <FileText className="h-8 w-8 text-amber-500" />
+                      <FileText className="h-8 w-8 text-primary" />
                     )}
                   </div>
 
@@ -368,7 +368,7 @@ function ResearchAdmin() {
                       params={{ paperId: p.id }}
                       className="group"
                     >
-                      <h3 className="font-display text-lg sm:text-xl font-bold text-foreground group-hover:text-amber-500 transition-colors">
+                      <h3 className="font-display text-lg sm:text-xl font-bold text-foreground group-hover:text-primary transition-colors">
                         {p.title}
                       </h3>
                     </Link>

@@ -52,7 +52,7 @@ export function SmartImage({
     }
 
     return (
-      <div className={`flex flex-col items-center justify-center bg-gradient-to-br from-[#0a192f] via-[#112240] to-[#0a192f] text-slate-200 p-4 text-center select-none ${className}`}>
+      <div className={`flex flex-col items-center justify-center bg-[#0b3c5d] text-slate-100 p-4 text-center select-none ${className}`}>
         <div className="w-12 h-12 rounded-full bg-white/10 border border-white/20 flex items-center justify-center text-lg font-bold text-white mb-1 shadow-inner">
           {getInitials(fallbackName || alt)}
         </div>

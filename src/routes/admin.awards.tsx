@@ -40,7 +40,6 @@ function emptyDraft(awardNameId: string, awardNameStr: string): DraftAward {
     section: "",
     studentId: undefined,
     date: today(),
-    citation: "",
     photoUrl: "",
     subcategory: "",
     sectionLabel: "",
@@ -376,10 +375,6 @@ function AwardsAdmin() {
                   </div>
                 </div>
               </div>
-              <div className="md:col-span-2 space-y-1.5">
-                <Label>Citation</Label>
-                <Textarea value={draft.citation} onChange={(e) => setDraft({ ...draft, citation: e.target.value })} rows={3} />
-              </div>
             </div>
             <DialogFooter>
               <Button variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
@@ -460,7 +455,7 @@ function AwardsAdmin() {
                       )}
                     </TableCell>
                     <TableCell>
-                      <span className="inline-block text-xs font-extrabold px-2.5 py-1 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
+                      <span className="inline-block text-xs font-extrabold px-2.5 py-1 rounded-full bg-primary/10 text-primary border border-primary/20">
                         {a.prize}
                       </span>
                     </TableCell>

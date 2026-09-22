@@ -10,8 +10,8 @@ export type Division = (typeof DIVISIONS)[number];
 
 export type AwardName = { id: string; name: string; description: string; color?: string; subcategories: string[]; hasSections: boolean; };
 export type Student = { id: string; name: string; division: Division; section: string; photoUrl?: string; };
-export type Award = { id: string; awardNameId: string; prize: string; recipientName: string; division: Division; section?: string; studentId?: string; date: string; citation: string; photoUrl: string; subcategory?: string; sectionLabel?: string; };
-export type Star = { id: string; division: Division; section?: string; studentId?: string; month: string; studentName: string; citation: string; photoUrl: string; };
+export type Award = { id: string; awardNameId: string; prize: string; recipientName: string; division: Division; section?: string; studentId?: string; date: string; citation?: string; photoUrl: string; subcategory?: string; sectionLabel?: string; };
+export type Star = { id: string; division: Division; section?: string; studentId?: string; month: string; studentName: string; citation?: string; photoUrl: string; };
 export type PaperStatus = "pending" | "approved" | "rejected";
 export type Paper = { id: string; title: string; author: string; authorEmail?: string; subject: string; date: string; abstract: string; status: PaperStatus; fileUrl?: string; coverUrl?: string; };
 

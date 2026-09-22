@@ -291,7 +291,7 @@ export function RichTextRenderer({ content, className = "" }: { content: string;
       elements.push(
         <blockquote
           key={`quote-${lineIdx}`}
-          className="border-l-4 border-amber-500 bg-amber-500/10 pl-4 py-2 my-3 rounded-r-lg italic text-foreground/90"
+          className="border-l-4 border-primary bg-primary/5 pl-4 py-2 my-3 rounded-r-lg italic text-foreground/90"
         >
           {formatInlineText(trimmed.substring(2))}
         </blockquote>
