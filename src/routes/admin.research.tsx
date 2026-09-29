@@ -1,5 +1,5 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { createFileRoute } from "@tanstack/react-router";
+import { useState, useMemo } from "react";
 import {
   Plus,
   PencilSimple,
@@ -12,7 +12,7 @@ import {
   Clock,
   CheckCircle,
   XCircle,
-  BookOpen,
+  MagnifyingGlass,
 } from "@phosphor-icons/react";
 import {
   useStore,
@@ -21,10 +21,20 @@ import {
   type Paper,
   type PaperStatus,
   readFileAsDataUrl,
+  useIsLoading,
 } from "@/lib/store";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { TableRowSkeleton } from "@/components/ui/skeleton";
 import {
   Dialog,
   DialogContent,
@@ -34,9 +44,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { ImageUpload } from "@/components/admin/image-upload";
-import { SmartImage } from "@/components/ui/smart-image";
-import { RichTextEditor, RichTextRenderer } from "@/components/ui/rich-text-editor";
-import { sendMail } from "@/lib/utils";
+import { RichTextEditor } from "@/components/ui/rich-text-editor";
 import { toast } from "sonner";
 import { DeleteConfirmDialog } from "@/components/admin/delete-confirm-dialog";
 import { PdfViewer } from "@/components/admin/pdf-viewer";
@@ -78,7 +86,9 @@ const STATUS_BADGES: Record<PaperStatus, { label: string; style: string; icon: a
 
 function ResearchAdmin() {
   const papers = useStore((s) => s.papers);
+  const loading = useIsLoading();
 
+  const [searchQuery, setSearchQuery] = useState("");
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Paper | null>(null);
   const [paperToDelete, setPaperToDelete] = useState<Paper | null>(null);
@@ -116,32 +126,43 @@ function ResearchAdmin() {
   const approvedCount = papers.filter((p) => p.status === "approved").length;
   const rejectedCount = papers.filter((p) => p.status === "rejected").length;
 
-  const filtered = papers.filter((p) => filter === "all" || p.status === filter);
+  const filtered = useMemo(() => {
+    const q = searchQuery.toLowerCase().trim();
+    return papers.filter((p) => {
+      const matchesFilter = filter === "all" || p.status === filter;
+      const matchesSearch =
+        !q ||
+        p.title.toLowerCase().includes(q) ||
+        p.author.toLowerCase().includes(q) ||
+        (p.authorEmail && p.authorEmail.toLowerCase().includes(q)) ||
+        p.subject.toLowerCase().includes(q);
+
+      return matchesFilter && matchesSearch;
+    });
+  }, [papers, filter, searchQuery]);
 
   return (
-    <div className="px-4 sm:px-8 py-8 max-w-7xl mx-auto space-y-8">
-      {/* Header & Stats Dashboard */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-6 border-b border-border">
+    <div className="px-8 py-10 max-w-6xl">
+      {/* Header */}
+      <div className="flex items-end justify-between mb-6 gap-4 flex-wrap">
         <div>
-          <h1 className="font-display text-3xl sm:text-4xl font-extrabold text-foreground flex items-center gap-3">
-            <BookOpen className="h-8 w-8 text-primary shrink-0" /> Research Approvals & Submissions
-          </h1>
-          <p className="mt-2 text-xs sm:text-sm text-muted-foreground">
-            Review uploaded faculty research PDFs, read rich text abstracts, and approve or reject submissions.
+          <h1 className="font-display text-4xl">Research</h1>
+          <p className="mt-2 text-muted-foreground">
+            Manage faculty research papers, reviews, and publication approvals.
           </p>
         </div>
 
-        {/* Action Button */}
+        {/* Action Button & Create/Edit Modal */}
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
-            <Button onClick={startCreate} className="shrink-0 rounded-xl font-bold px-5 shadow-md">
-              <Plus className="h-4 w-4" /> Add Research Paper
+            <Button onClick={startCreate}>
+              <Plus className="h-4 w-4 mr-2" /> New research paper
             </Button>
           </DialogTrigger>
-          <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+          <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
-              <DialogTitle className="font-display text-2xl font-bold">
-                {editing ? "Edit Research Paper" : "New Research Paper Submission"}
+              <DialogTitle>
+                {editing ? "Edit research paper" : "New research paper"}
               </DialogTitle>
             </DialogHeader>
             <div className="grid md:grid-cols-2 gap-5 pt-2">
@@ -152,40 +173,37 @@ function ResearchAdmin() {
               />
               <div className="space-y-3">
                 <div className="space-y-1.5">
-                  <Label className="font-bold">Paper Title</Label>
+                  <Label>Paper Title</Label>
                   <Input
                     value={draft.title}
                     onChange={(e) => setDraft({ ...draft, title: e.target.value })}
                     placeholder="Enter paper title"
-                    className="rounded-xl"
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label className="font-bold">Author Name</Label>
+                  <Label>Author Name</Label>
                   <Input
                     value={draft.author}
                     onChange={(e) => setDraft({ ...draft, author: e.target.value })}
                     placeholder="e.g. Dr. Sunita Iyer"
-                    className="rounded-xl"
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label className="font-bold">Author Email</Label>
+                  <Label>Author Email</Label>
                   <Input
                     type="email"
                     value={draft.authorEmail || ""}
                     onChange={(e) => setDraft({ ...draft, authorEmail: e.target.value })}
                     placeholder="For approval notifications"
-                    className="rounded-xl"
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-1.5">
-                    <Label className="font-bold">Subject</Label>
+                    <Label>Subject</Label>
                     <select
                       value={draft.subject}
                       onChange={(e) => setDraft({ ...draft, subject: e.target.value })}
-                      className="w-full h-10 rounded-xl border border-input bg-background px-3 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-primary/50"
+                      className="w-full h-9 rounded-md border border-input bg-transparent px-3 text-sm"
                     >
                       {SUBJECTS.map((s) => (
                         <option key={s} value={s}>
@@ -195,34 +213,32 @@ function ResearchAdmin() {
                     </select>
                   </div>
                   <div className="space-y-1.5">
-                    <Label className="font-bold">Submission Date</Label>
+                    <Label>Submission Date</Label>
                     <Input
                       type="date"
                       value={draft.date}
                       onChange={(e) => setDraft({ ...draft, date: e.target.value })}
-                      className="rounded-xl"
                     />
                   </div>
                 </div>
                 <div className="space-y-1.5">
-                  <Label className="font-bold">Approval Status</Label>
+                  <Label>Approval Status</Label>
                   <select
                     value={draft.status}
                     onChange={(e) => setDraft({ ...draft, status: e.target.value as PaperStatus })}
-                    className="w-full h-10 rounded-xl border border-input bg-background px-3 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-primary/50"
+                    className="w-full h-9 rounded-md border border-input bg-transparent px-3 text-sm"
                   >
-                    <option value="pending">⏳ Pending Review</option>
-                    <option value="approved">✅ Approved</option>
-                    <option value="rejected">❌ Rejected</option>
+                    <option value="pending">Pending Review</option>
+                    <option value="approved">Approved</option>
+                    <option value="rejected">Rejected</option>
                   </select>
                 </div>
               </div>
 
               {/* Rich Text Description Field */}
               <div className="md:col-span-2 space-y-1.5">
-                <Label className="font-bold flex items-center justify-between">
-                  <span>Abstract & Research Description (Rich Text)</span>
-                  <span className="text-xs font-normal text-muted-foreground">Markdown supported</span>
+                <Label className="flex items-center justify-between">
+                  <span>Abstract & Research Description</span>
                 </Label>
                 <RichTextEditor
                   value={draft.abstract}
@@ -233,7 +249,7 @@ function ResearchAdmin() {
 
               {/* PDF Document Upload & Admin File Visibility */}
               <div className="md:col-span-2 space-y-1.5">
-                <Label className="font-bold">PDF Document File</Label>
+                <Label>PDF Document File</Label>
                 <input
                   type="file"
                   accept="application/pdf"
@@ -243,243 +259,225 @@ function ResearchAdmin() {
                     const url = await readFileAsDataUrl(f);
                     setDraft({ ...draft, fileUrl: url });
                   }}
-                  className="block w-full text-sm file:mr-3 file:rounded-xl file:border file:border-input file:bg-secondary file:px-4 file:py-2 file:text-sm file:font-semibold hover:file:bg-secondary/80"
+                  className="block w-full text-sm file:mr-3 file:rounded-md file:border file:border-input file:bg-secondary file:px-4 file:py-2 file:text-sm file:font-medium hover:file:bg-secondary/80"
                 />
                 {draft.fileUrl && (
-                  <div className="mt-2 p-3 rounded-xl bg-secondary/50 border border-border flex items-center justify-between gap-3">
+                  <div className="mt-2 p-3 rounded-lg bg-secondary/50 border border-border flex items-center justify-between gap-3">
                     <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
                       <FileText className="h-4 w-4" /> PDF Attached & Ready for Admin Inspection
                     </span>
-                    <a
-                      href={draft.fileUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1"
+                    <button
+                      type="button"
+                      onClick={() => setPreviewPaper(draft as Paper)}
+                      className="text-xs font-bold text-primary hover:underline flex items-center gap-1"
                     >
-                      <Eye className="h-3.5 w-3.5" /> View PDF
-                    </a>
+                      <Eye className="h-3.5 w-3.5" /> Preview PDF
+                    </button>
                   </div>
                 )}
               </div>
             </div>
-            <DialogFooter className="pt-4 border-t border-border mt-4">
-              <Button variant="outline" onClick={() => setOpen(false)} className="rounded-xl font-semibold">
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setOpen(false)}>
                 Cancel
               </Button>
-              <Button onClick={save} className="rounded-xl font-bold px-6">
-                {editing ? "Save Changes" : "Create Paper"}
+              <Button onClick={save}>
+                {editing ? "Save changes" : "Create"}
               </Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>
       </div>
 
-      {/* Summary Cards Row */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-        <div className="p-4 rounded-2xl border border-border bg-card">
-          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Total Papers</p>
-          <p className="text-2xl sm:text-3xl font-extrabold text-foreground mt-1">{papers.length}</p>
-        </div>
-        <div className="p-4 rounded-2xl border border-primary/20 bg-primary/5">
-          <p className="text-xs font-semibold text-primary uppercase tracking-wider flex items-center gap-1">
-            <Clock className="h-3.5 w-3.5" /> Pending Review
-          </p>
-          <p className="text-2xl sm:text-3xl font-extrabold text-primary mt-1">{pendingCount}</p>
-        </div>
-        <div className="p-4 rounded-2xl border border-emerald-500/30 bg-emerald-500/5">
-          <p className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider flex items-center gap-1">
-            <CheckCircle className="h-3.5 w-3.5" /> Approved
-          </p>
-          <p className="text-2xl sm:text-3xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">{approvedCount}</p>
-        </div>
-        <div className="p-4 rounded-2xl border border-red-500/30 bg-red-500/5">
-          <p className="text-xs font-semibold text-red-600 dark:text-red-400 uppercase tracking-wider flex items-center gap-1">
-            <XCircle className="h-3.5 w-3.5" /> Rejected
-          </p>
-          <p className="text-2xl sm:text-3xl font-extrabold text-red-600 dark:text-red-400 mt-1">{rejectedCount}</p>
-        </div>
-      </div>
-
       {/* Filter Tabs */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-1" style={{ scrollbarWidth: "none" }}>
-        {[
-          { key: "all", label: `All Papers (${papers.length})` },
-          { key: "pending", label: `Pending Review (${pendingCount})` },
-          { key: "approved", label: `Approved (${approvedCount})` },
-          { key: "rejected", label: `Rejected (${rejectedCount})` },
-        ].map((item) => (
-          <button
-            key={item.key}
-            onClick={() => setFilter(item.key as any)}
-            className={`shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all border ${
-              filter === item.key
-                ? "bg-primary text-primary-foreground border-primary shadow-sm scale-105"
-                : "bg-card border-border text-muted-foreground hover:bg-secondary hover:text-foreground"
-            }`}
-          >
-            {item.label}
-          </button>
-        ))}
+      <div className="mb-6 flex flex-wrap gap-2">
+        <button
+          onClick={() => setFilter("all")}
+          className={`px-3 py-1.5 rounded-full text-xs font-medium ${
+            filter === "all"
+              ? "bg-primary text-primary-foreground"
+              : "bg-secondary text-secondary-foreground"
+          }`}
+        >
+          All ({papers.length})
+        </button>
+        <button
+          onClick={() => setFilter("pending")}
+          className={`px-3 py-1.5 rounded-full text-xs font-medium ${
+            filter === "pending"
+              ? "bg-primary text-primary-foreground"
+              : "bg-secondary text-secondary-foreground"
+          }`}
+        >
+          Pending ({pendingCount})
+        </button>
+        <button
+          onClick={() => setFilter("approved")}
+          className={`px-3 py-1.5 rounded-full text-xs font-medium ${
+            filter === "approved"
+              ? "bg-primary text-primary-foreground"
+              : "bg-secondary text-secondary-foreground"
+          }`}
+        >
+          Approved ({approvedCount})
+        </button>
+        <button
+          onClick={() => setFilter("rejected")}
+          className={`px-3 py-1.5 rounded-full text-xs font-medium ${
+            filter === "rejected"
+              ? "bg-primary text-primary-foreground"
+              : "bg-secondary text-secondary-foreground"
+          }`}
+        >
+          Rejected ({rejectedCount})
+        </button>
       </div>
 
-      {/* Papers Management List */}
-      <div className="space-y-4">
-        {filtered.map((p) => {
-          const badge = STATUS_BADGES[p.status];
-          const BadgeIcon = badge.icon;
-          const isPending = p.status === "pending";
+      {/* Search Bar */}
+      <div className="relative mb-6 max-w-sm">
+        <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+        <Input
+          type="search"
+          placeholder="Search papers by title, author, subject..."
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          className="pl-9"
+        />
+      </div>
 
-          return (
-            <article
-              key={p.id}
-              className={`p-5 sm:p-6 rounded-2xl border transition-all duration-300 ${
-                isPending
-                  ? "border-primary/40 bg-primary/5 shadow-xs"
-                  : "border-border bg-card shadow-xs hover:border-primary/40"
-              }`}
-            >
-              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-                {/* Left: Paper info & cover */}
-                <div className="flex items-start gap-4 min-w-0 flex-1">
-                  <div className="h-20 w-20 shrink-0 rounded-xl overflow-hidden bg-slate-900 border border-border relative flex items-center justify-center">
-                    {p.coverUrl ? (
-                      <SmartImage
-                        src={p.coverUrl}
-                        alt={p.title}
-                        fallbackName={p.title}
-                        fallbackType="card"
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <FileText className="h-8 w-8 text-primary" />
-                    )}
-                  </div>
-
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2 flex-wrap mb-1.5">
-                      <span className={`text-[11px] px-2.5 py-0.5 rounded-full font-bold flex items-center gap-1 ${badge.style}`}>
-                        <BadgeIcon className="h-3 w-3" /> {badge.label}
-                      </span>
-                      <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-secondary text-secondary-foreground font-bold">
+      {/* Clean Table Layout */}
+      <div className="rounded-xl border border-border bg-card overflow-hidden shadow-xs">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Paper Title</TableHead>
+              <TableHead>Author</TableHead>
+              <TableHead>Subject</TableHead>
+              <TableHead>Status</TableHead>
+              <TableHead>Date</TableHead>
+              <TableHead className="text-center">Document</TableHead>
+              <TableHead className="text-right">Actions</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {loading && papers.length === 0 ? (
+              <>
+                <TableRowSkeleton columns={7} />
+                <TableRowSkeleton columns={7} />
+                <TableRowSkeleton columns={7} />
+              </>
+            ) : filtered.length > 0 ? (
+              filtered.map((p) => {
+                const badge = STATUS_BADGES[p.status] || STATUS_BADGES.pending;
+                const Icon = badge.icon;
+                return (
+                  <TableRow key={p.id}>
+                    <TableCell className="max-w-xs">
+                      <div className="font-semibold text-foreground text-sm line-clamp-1">{p.title}</div>
+                      {p.abstract && (
+                        <div className="text-xs text-muted-foreground line-clamp-1 mt-0.5">
+                          {p.abstract.replace(/[#*`_]/g, "")}
+                        </div>
+                      )}
+                    </TableCell>
+                    <TableCell>
+                      <div className="font-medium text-foreground text-sm">{p.author}</div>
+                      {p.authorEmail && (
+                        <div className="text-xs text-muted-foreground truncate max-w-[150px]">{p.authorEmail}</div>
+                      )}
+                    </TableCell>
+                    <TableCell>
+                      <span className="inline-block text-xs font-medium px-2 py-0.5 rounded bg-secondary text-secondary-foreground">
                         {p.subject}
                       </span>
-                      <span className="text-xs text-muted-foreground font-medium">{p.date}</span>
-                    </div>
-
-                    <Link
-                      to="/research/$paperId"
-                      params={{ paperId: p.id }}
-                      className="group"
-                    >
-                      <h3 className="font-display text-lg sm:text-xl font-bold text-foreground group-hover:text-primary transition-colors">
-                        {p.title}
-                      </h3>
-                    </Link>
-
-                    <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
-                      by <span className="text-foreground font-bold">{p.author}</span>
-                      {p.authorEmail ? <span className="text-muted-foreground font-normal"> ({p.authorEmail})</span> : null}
-                    </p>
-
-                    {/* Rich Abstract Snippet */}
-                    <div className="text-xs text-foreground/80 mt-2 line-clamp-2">
-                      <RichTextRenderer content={p.abstract} />
-                    </div>
-                  </div>
-                </div>
-
-                {/* Right: Approval & Admin Inspection Actions */}
-                <div className="flex items-center gap-2 flex-wrap shrink-0 lg:self-center border-t lg:border-t-0 border-border/60 pt-3 lg:pt-0">
-                  {/* File Inspection / PDF Preview Button for Admin */}
-                  {p.fileUrl ? (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => setPreviewPaper(p)}
-                      className="rounded-xl text-xs font-bold border-blue-500/40 text-blue-600 dark:text-blue-400 hover:bg-blue-500/10"
-                    >
-                      <Eye className="h-4 w-4" /> Preview PDF
-                    </Button>
-                  ) : (
-                    <span className="text-xs text-muted-foreground italic px-2">No File Attached</span>
-                  )}
-
-                  {/* Approval Actions */}
-                  {p.status !== "approved" && (
-                    <Button
-                      size="sm"
-                      className="bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-sm"
-                      onClick={async () => {
-                        await paperActions.update(p.id, { status: "approved" });
-                        if (p.authorEmail) {
-                          await sendMail({
-                            to: p.authorEmail,
-                            subject: "Research Paper Approved — Victory Vault",
-                            body: `Dear ${p.author},\n\nYour research paper "${p.title}" has been approved by the editorial admin team and published on the research showcase.`,
-                          });
-                        }
-                        toast.success(`"${p.title}" approved successfully`);
-                      }}
-                      title="Approve Paper"
-                    >
-                      <Check className="h-4 w-4" /> Approve
-                    </Button>
-                  )}
-
-                  {p.status !== "rejected" && (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="border-red-500/40 text-red-600 dark:text-red-400 hover:bg-red-500/10 rounded-xl text-xs font-bold"
-                      onClick={async () => {
-                        await paperActions.update(p.id, { status: "rejected" });
-                        if (p.authorEmail) {
-                          await sendMail({
-                            to: p.authorEmail,
-                            subject: "Research Paper Status Update — Victory Vault",
-                            body: `Dear ${p.author},\n\nThank you for submitting "${p.title}". After review, your paper status has been updated to rejected.`,
-                          });
-                        }
-                        toast.success(`"${p.title}" rejected`);
-                      }}
-                      title="Reject Paper"
-                    >
-                      <X className="h-4 w-4" /> Reject
-                    </Button>
-                  )}
-
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => startEdit(p)}
-                    className="rounded-xl text-muted-foreground hover:text-foreground"
-                    title="Edit Paper"
-                  >
-                    <PencilSimple className="h-4 w-4" />
-                  </Button>
-
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setPaperToDelete(p)}
-                    className="rounded-xl text-red-500 hover:text-red-600 hover:bg-red-500/10"
-                    title="Delete Paper"
-                  >
-                    <Trash className="h-4 w-4" />
-                  </Button>
-                </div>
-              </div>
-            </article>
-          );
-        })}
-
-        {filtered.length === 0 && (
-          <div className="text-center py-16 bg-card border border-border rounded-2xl p-6">
-            <BookOpen className="h-10 w-10 text-muted-foreground mx-auto mb-3" />
-            <h3 className="font-display text-xl font-bold text-foreground">No Research Papers</h3>
-            <p className="text-xs text-muted-foreground mt-1.5">No research submissions match the active filter status.</p>
-          </div>
-        )}
+                    </TableCell>
+                    <TableCell>
+                      <span
+                        className={`inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-0.5 rounded-full ${badge.style}`}
+                      >
+                        <Icon className="h-3 w-3" />
+                        {badge.label}
+                      </span>
+                    </TableCell>
+                    <TableCell className="text-xs text-muted-foreground whitespace-nowrap">
+                      {p.date}
+                    </TableCell>
+                    <TableCell className="text-center">
+                      {p.fileUrl ? (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setPreviewPaper(p)}
+                          className="h-7 text-xs px-2.5 rounded-lg text-primary border-primary/30 hover:bg-primary/10"
+                        >
+                          <Eye className="h-3.5 w-3.5 mr-1" /> Preview PDF
+                        </Button>
+                      ) : (
+                        <span className="text-xs text-muted-foreground">-</span>
+                      )}
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <div className="flex items-center justify-end gap-1">
+                        {p.status !== "approved" && (
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8 text-emerald-600 hover:text-emerald-700 hover:bg-emerald-500/10"
+                            onClick={async () => {
+                              await paperActions.update(p.id, { status: "approved" });
+                              toast.success("Paper approved");
+                            }}
+                            title="Approve"
+                          >
+                            <Check className="h-4 w-4" />
+                          </Button>
+                        )}
+                        {p.status !== "rejected" && (
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8 text-red-500 hover:text-red-600 hover:bg-red-500/10"
+                            onClick={async () => {
+                              await paperActions.update(p.id, { status: "rejected" });
+                              toast.success("Paper rejected");
+                            }}
+                            title="Reject"
+                          >
+                            <X className="h-4 w-4" />
+                          </Button>
+                        )}
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8"
+                          onClick={() => startEdit(p)}
+                          title="Edit"
+                        >
+                          <PencilSimple className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8 text-destructive hover:text-destructive hover:bg-destructive/10"
+                          onClick={() => setPaperToDelete(p)}
+                          title="Delete"
+                        >
+                          <Trash className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                );
+              })
+            ) : (
+              <TableRow>
+                <TableCell colSpan={7} className="h-32 text-center text-muted-foreground">
+                  No research papers found.
+                </TableCell>
+              </TableRow>
+            )}
+          </TableBody>
+        </Table>
       </div>
 
       {/* PDF Document Inspection Modal for Admins */}
@@ -564,7 +562,7 @@ function ResearchAdmin() {
         onConfirm={async () => {
           if (paperToDelete) {
             await paperActions.remove(paperToDelete.id);
-            toast.success("Paper deleted successfully");
+            toast.success("Paper deleted");
             setPaperToDelete(null);
           }
         }}

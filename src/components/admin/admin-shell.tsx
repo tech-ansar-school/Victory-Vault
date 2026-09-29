@@ -41,13 +41,13 @@ export function AdminShell() {
 
   return (
     <div className="min-h-screen flex bg-secondary/20">
-      <aside className="w-64 shrink-0 border-r border-border bg-card flex flex-col">
+      <aside className="w-64 shrink-0 border-r border-border bg-card flex flex-col sticky top-0 h-screen z-30">
         <div className="px-5 py-5 border-b border-border">
           <p className="text-xs uppercase tracking-[0.25em] text-muted-foreground">Admin</p>
           <p className="font-display text-2xl mt-1">Victory Console</p>
         </div>
 
-        <nav className="flex-1 p-3 space-y-1">
+        <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
           {visibleItems.map((it) => {
             const active = it.exact ? path === it.to : path.startsWith(it.to);
             return (
