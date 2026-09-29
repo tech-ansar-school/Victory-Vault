@@ -2,8 +2,9 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { Plus, PencilSimple, Trash } from "@phosphor-icons/react";
 import {
-  useStore, starActions, studentActions, DIVISIONS, type Star, type Division,
+  useStore, starActions, studentActions, DIVISIONS, type Star, type Division, useIsLoading,
 } from "@/lib/store";
+import { TableRowSkeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { SmartImage } from "@/components/ui/smart-image";
 import { Input } from "@/components/ui/input";
@@ -38,6 +39,7 @@ const empty = (): Omit<Star, "id"> => ({
 
 function StarsAdmin() {
   const stars = useStore((s) => s.stars);
+  const loading = useIsLoading();
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Star | null>(null);
   const [starToDelete, setStarToDelete] = useState<Star | null>(null);
@@ -130,12 +132,17 @@ function StarsAdmin() {
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-1.5">
                     <Label>Division</Label>
-                    <Select value={draft.division} onValueChange={(v) => setDraft({ ...draft, division: v as Division })}>
-                      <SelectTrigger><SelectValue /></SelectTrigger>
-                      <SelectContent>
-                        {DIVISIONS.map((d) => <SelectItem key={d} value={d}>{d}</SelectItem>)}
-                      </SelectContent>
-                    </Select>
+                    <select
+                      value={draft.division}
+                      onChange={(e) => setDraft({ ...draft, division: e.target.value as Division })}
+                      className="w-full h-9 rounded-md border border-input bg-transparent px-3 text-sm"
+                    >
+                      {DIVISIONS.map((d) => (
+                        <option key={d} value={d}>
+                          {d}
+                        </option>
+                      ))}
+                    </select>
                   </div>
                   <div className="space-y-1.5">
                     <Label>Section (Optional)</Label>
@@ -172,39 +179,46 @@ function StarsAdmin() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {stars.map((s) => (
-              <TableRow key={s.id}>
-                <TableCell>
-                  <div className="h-10 w-10 shrink-0 rounded-full overflow-hidden bg-muted ring-1 ring-border">
-                    <SmartImage src={s.photoUrl} alt={s.studentName} fallbackName={s.studentName} fallbackType="avatar" className="w-full h-full object-cover" />
-                  </div>
-                </TableCell>
-                <TableCell className="font-medium whitespace-nowrap">{s.studentName}</TableCell>
-                <TableCell className="text-muted-foreground text-sm whitespace-nowrap">
-                  {s.division} {s.section && `- ${s.section}`}
-                </TableCell>
-                <TableCell className="text-muted-foreground text-sm whitespace-nowrap">{s.month}</TableCell>
-                <TableCell className="text-right">
-                  <div className="flex justify-end gap-1">
-                    <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => startEdit(s)} title="Edit">
-                      <PencilSimple className="h-4 w-4" />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="h-8 w-8 text-destructive hover:text-destructive hover:bg-destructive/10"
-                      onClick={() => setStarToDelete(s)}
-                      title="Delete"
-                    >
-                      <Trash className="h-4 w-4" />
-                    </Button>
-                  </div>
-                </TableCell>
-              </TableRow>
-            ))}
-            {stars.length === 0 && (
+            {loading && stars.length === 0 ? (
+              <>
+                <TableRowSkeleton columns={5} />
+                <TableRowSkeleton columns={5} />
+                <TableRowSkeleton columns={5} />
+              </>
+            ) : stars.length > 0 ? (
+              stars.map((s) => (
+                <TableRow key={s.id}>
+                  <TableCell>
+                    <div className="h-10 w-10 shrink-0 rounded-full overflow-hidden bg-muted ring-1 ring-border">
+                      <SmartImage src={s.photoUrl} alt={s.studentName} fallbackName={s.studentName} fallbackType="avatar" className="w-full h-full object-cover" />
+                    </div>
+                  </TableCell>
+                  <TableCell className="font-medium whitespace-nowrap">{s.studentName}</TableCell>
+                  <TableCell className="text-muted-foreground text-sm whitespace-nowrap">
+                    {s.division} {s.section && `- ${s.section}`}
+                  </TableCell>
+                  <TableCell className="text-muted-foreground text-sm whitespace-nowrap">{s.month}</TableCell>
+                  <TableCell className="text-right">
+                    <div className="flex justify-end gap-1">
+                      <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => startEdit(s)} title="Edit">
+                        <PencilSimple className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8 text-destructive hover:text-destructive hover:bg-destructive/10"
+                        onClick={() => setStarToDelete(s)}
+                        title="Delete"
+                      >
+                        <Trash className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))
+            ) : (
               <TableRow>
-                <TableCell colSpan={6} className="h-32 text-center text-muted-foreground">
+                <TableCell colSpan={5} className="h-32 text-center text-muted-foreground">
                   No stars yet.
                 </TableCell>
               </TableRow>

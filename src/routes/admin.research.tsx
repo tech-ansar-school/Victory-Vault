@@ -39,6 +39,7 @@ import { RichTextEditor, RichTextRenderer } from "@/components/ui/rich-text-edit
 import { sendMail } from "@/lib/utils";
 import { toast } from "sonner";
 import { DeleteConfirmDialog } from "@/components/admin/delete-confirm-dialog";
+import { PdfViewer } from "@/components/admin/pdf-viewer";
 
 export const Route = createFileRoute("/admin/research")({
   component: ResearchAdmin,
@@ -496,18 +497,12 @@ function ResearchAdmin() {
               </div>
             </DialogHeader>
 
-            <div className="flex-1 py-4 min-h-[500px]">
-              {previewPaper.fileUrl ? (
-                <iframe
-                  src={previewPaper.fileUrl}
-                  title={previewPaper.title}
-                  className="w-full h-[550px] border border-border rounded-xl bg-slate-900"
-                />
-              ) : (
-                <div className="h-full flex items-center justify-center p-12 text-center">
-                  <p className="text-sm text-muted-foreground italic">No PDF file attached to this paper.</p>
-                </div>
-              )}
+            <div className="flex-1 py-3 min-h-[520px]">
+              <PdfViewer
+                url={previewPaper.fileUrl || ""}
+                title={previewPaper.title}
+                height="h-[520px]"
+              />
             </div>
 
             <DialogFooter className="pt-4 border-t border-border flex items-center justify-between gap-3 flex-wrap">

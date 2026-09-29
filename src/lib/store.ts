@@ -26,7 +26,7 @@ type State = {
   loading: boolean;
 };
 
-const CACHE_KEY = "victory_store_v5"; // bumped to clear stale image cache
+const CACHE_KEY = "victory_store_v7"; // bumped to clear stale cache and ensure fresh data
 const CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes - revalidate in background if older
 
 function readCache(): Omit<State, "loading" | "user"> | null {
@@ -88,17 +88,39 @@ const isBrowser = typeof window !== "undefined";
 
 function parseMonthText(monthStr: string) {
   try {
-    const [month, year] = monthStr.split(" ");
-    const m = new Date(Date.parse(month + " 1, 2012")).getMonth() + 1;
-    const mm = m < 10 ? `0${m}` : m;
-    return `${year}-${mm}-01`;
+    const parts = (monthStr || "").trim().split(/\s+/);
+    if (parts.length >= 2) {
+      const month = parts[0];
+      const year = parts[1];
+      const m = new Date(Date.parse(`${month} 1, 2012`)).getMonth() + 1;
+      const mm = m < 10 ? `0${m}` : m;
+      return `${year}-${mm}-01`;
+    }
+    return monthStr;
   } catch {
     return new Date().toISOString().slice(0, 10);
   }
 }
+
 function formatMonthText(dateStr: string) {
   if (!dateStr) return "";
-  const d = new Date(dateStr);
+  const str = String(dateStr).trim();
+  // If already "Month Year" format e.g. "April 2026", return directly
+  if (/^[A-Za-z]+ \d{4}$/.test(str)) return str;
+
+  // Handle YYYY-MM-DD or YYYY-MM
+  const parts = str.split("-");
+  if (parts.length >= 2) {
+    const y = parseInt(parts[0], 10);
+    const m = parseInt(parts[1], 10);
+    if (!isNaN(y) && !isNaN(m) && m >= 1 && m <= 12) {
+      const d = new Date(y, m - 1, 1);
+      return d.toLocaleDateString("en-GB", { month: "long", year: "numeric" });
+    }
+  }
+
+  const d = new Date(str);
+  if (isNaN(d.getTime())) return str;
   return d.toLocaleDateString("en-GB", { month: "long", year: "numeric" });
 }
 
@@ -114,21 +136,33 @@ function cleanPhotoUrl(url?: string, name?: string): string {
 function mapAwn(d: any): AwardName { return { id: d.id, name: d.name, description: d.description, color: d.color, subcategories: d.subcategories || [], hasSections: d.has_sections || false }; }
 function mapStu(d: any): Student { return { id: d.id, name: d.name, division: d.division, section: d.section || "", photoUrl: cleanPhotoUrl(d.photo_url, d.name) }; }
 function mapAwd(d: any): Award { return { id: d.id, awardNameId: d.award_name_id || "", prize: d.prize, recipientName: d.recipient_name, division: d.division, section: d.section || "", studentId: d.student_id, date: d.award_date, citation: d.citation, photoUrl: cleanPhotoUrl(d.photo_url, d.recipient_name), subcategory: d.subcategory || "", sectionLabel: d.section_label || "" }; }
-function mapStr(d: any): Star { return { id: d.id, division: d.division, section: d.section || "", studentId: d.student_id, month: formatMonthText(d.month), studentName: d.student_name, citation: d.citation, photoUrl: cleanPhotoUrl(d.photo_url, d.student_name) }; }
+function mapStr(d: any): Star { return { id: d.id, division: d.division || "", section: d.section || "", studentId: d.student_id, month: formatMonthText(d.month), studentName: d.student_name || "", citation: d.citation || "", photoUrl: cleanPhotoUrl(d.photo_url, d.student_name) }; }
 function mapPpr(d: any): Paper { return { id: d.id, title: d.title, author: d.author_name, authorEmail: d.author_email, subject: d.subject, date: d.paper_date, abstract: d.abstract, status: d.status, fileUrl: d.file_url, coverUrl: cleanPhotoUrl(d.cover_url, d.title) }; }
 function mapUser(d: any): CustomUser { return { id: d.id, email: d.email, role: d.role || "admin", adminPermissionOnly: d.admin_permission_only || false }; }
 function mapLog(d: any): ActionLog { return { id: d.id, actorEmail: d.actor_email || "system", actionType: d.action_type || "", entityType: d.entity_type || "", details: d.details || "", createdAt: d.created_at || "" }; }
 
-async function safeFetch(promise: any) {
+async function safeFetch(promise: any, fallback?: () => any) {
   try {
     const res = await promise;
     if (res.error) {
       console.warn("Supabase query error:", res.error);
+      if (fallback) {
+        try {
+          const fbRes = await fallback();
+          if (!fbRes.error && fbRes.data) return fbRes.data;
+        } catch {}
+      }
       return [];
     }
     return res.data || [];
   } catch (err) {
     console.warn("Supabase query failed:", err);
+    if (fallback) {
+      try {
+        const fbRes = await fallback();
+        if (!fbRes.error && fbRes.data) return fbRes.data;
+      } catch {}
+    }
     return [];
   }
 }
@@ -149,11 +183,11 @@ async function fetchAll() {
     const [awnsData, stusData, awdsData, strsData, pprsData, adminUsersData, actionLogsData] = await Promise.all([
       safeFetch(supabase.from("award_names").select("*").order("name")),
       safeFetch(supabase.from("students").select("*").order("name")),
-      safeFetch(supabase.from("awards").select("*").order("created_at", { ascending: false })),
-      safeFetch(supabase.from("stars_of_month").select("*").order("created_at", { ascending: false })),
-      safeFetch(supabase.from("research_papers").select("*").order("created_at", { ascending: false })),
+      safeFetch(supabase.from("awards").select("*").order("created_at", { ascending: false }), () => supabase.from("awards").select("*")),
+      safeFetch(supabase.from("stars_of_month").select("*").order("created_at", { ascending: false }), () => supabase.from("stars_of_month").select("*")),
+      safeFetch(supabase.from("research_papers").select("*").order("created_at", { ascending: false }), () => supabase.from("research_papers").select("*")),
       safeFetch(supabase.from("admin_users").select("*").order("email")),
-      safeFetch(supabase.from("action_logs").select("*").order("created_at", { ascending: false })),
+      safeFetch(supabase.from("action_logs").select("*").order("created_at", { ascending: false }), () => supabase.from("action_logs").select("*")),
     ]);
 
     const fresh = {

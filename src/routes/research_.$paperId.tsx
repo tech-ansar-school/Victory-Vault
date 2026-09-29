@@ -6,6 +6,8 @@ import { RichTextRenderer } from "@/components/ui/rich-text-editor";
 import { SmartImage } from "@/components/ui/smart-image";
 import { Button } from "@/components/ui/button";
 
+import { PdfViewer } from "@/components/admin/pdf-viewer";
+
 export const Route = createFileRoute("/research_/$paperId")({
   component: ResearchDetailPage,
   head: () => ({
@@ -153,14 +155,12 @@ function ResearchDetailPage() {
               </a>
             </div>
 
-            {/* Embedded IFrame / Viewer */}
-            <div className="w-full h-[650px] rounded-xl overflow-hidden border border-border bg-slate-900 shadow-inner relative">
-              <iframe
-                src={paper.fileUrl}
-                title={paper.title}
-                className="w-full h-full border-0"
-              />
-            </div>
+            {/* Embedded PDF Viewer */}
+            <PdfViewer
+              url={paper.fileUrl}
+              title={paper.title}
+              height="h-[650px]"
+            />
           </section>
         ) : (
           <div className="p-6 rounded-2xl border border-border bg-secondary/30 text-center">
