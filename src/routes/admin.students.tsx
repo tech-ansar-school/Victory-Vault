@@ -12,6 +12,8 @@ import {
   Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger,
 } from "@/components/ui/dialog";
 import { DeleteConfirmDialog } from "@/components/admin/delete-confirm-dialog";
+import { usePagination } from "@/hooks/use-pagination";
+import { PaginationControls } from "@/components/ui/pagination-controls";
 
 export const Route = createFileRoute("/admin/students")({
   component: StudentsAdmin,
@@ -36,6 +38,25 @@ function StudentsAdmin() {
     const q = searchQuery.toLowerCase();
     return students.filter(s => !q || s.name.toLowerCase().includes(q) || s.division.toLowerCase().includes(q) || s.section.toLowerCase().includes(q));
   }, [students, searchQuery]);
+
+  const {
+    currentPage,
+    totalPages,
+    totalItems,
+    pageSize,
+    paginatedItems: paginatedStudents,
+    setCurrentPage,
+    setPageSize,
+    resetPage,
+  } = usePagination({
+    items: filtered,
+    initialPageSize: 10,
+  });
+
+  const handleSearchChange = (q: string) => {
+    setSearchQuery(q);
+    resetPage();
+  };
 
   function startCreate() {
     setEditing(null);
@@ -110,7 +131,7 @@ function StudentsAdmin() {
           type="search" 
           placeholder="Search students..." 
           value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
+          onChange={(e) => handleSearchChange(e.target.value)}
           className="pl-9"
         />
       </div>
@@ -126,7 +147,7 @@ function StudentsAdmin() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {filtered.map(s => {
+            {paginatedStudents.map(s => {
               const awdCount = awards.filter(a => a.studentId === s.id).length;
               const starCount = stars.filter(st => st.studentId === s.id).length;
               const total = awdCount + starCount;
@@ -168,6 +189,17 @@ function StudentsAdmin() {
             )}
           </TableBody>
         </Table>
+
+        <PaginationControls
+          currentPage={currentPage}
+          totalPages={totalPages}
+          totalItems={totalItems}
+          pageSize={pageSize}
+          onPageChange={setCurrentPage}
+          onPageSizeChange={setPageSize}
+          itemLabel="students"
+          variant="table"
+        />
       </div>
 
       <DeleteConfirmDialog

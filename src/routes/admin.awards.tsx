@@ -22,6 +22,8 @@ import { StudentCombobox } from "@/components/admin/student-combobox";
 import { AwardNameCombobox } from "@/components/admin/award-name-combobox";
 import { SubcategoryCombobox } from "@/components/admin/subcategory-combobox";
 import { DeleteConfirmDialog } from "@/components/admin/delete-confirm-dialog";
+import { usePagination } from "@/hooks/use-pagination";
+import { PaginationControls } from "@/components/ui/pagination-controls";
 
 export const Route = createFileRoute("/admin/awards")({
   component: AwardsAdmin,
@@ -100,8 +102,6 @@ function AwardsAdmin() {
   const awards = useStore((s) => s.awards);
   const loading = useIsLoading();
   const [filterCat, setFilterCat] = useState<string>("All");
-  const [currentPage, setCurrentPage] = useState(1);
-  const ITEMS_PER_PAGE = 10;
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Award | null>(null);
   const [awardToDelete, setAwardToDelete] = useState<Award | null>(null);
@@ -137,14 +137,23 @@ function AwardsAdmin() {
     [awards, filterCat],
   );
 
-  const totalPages = Math.ceil(filtered.length / ITEMS_PER_PAGE);
-  const paginatedAwards = useMemo(() => {
-    return filtered.slice((currentPage - 1) * ITEMS_PER_PAGE, currentPage * ITEMS_PER_PAGE);
-  }, [filtered, currentPage]);
+  const {
+    currentPage,
+    totalPages,
+    totalItems,
+    pageSize,
+    paginatedItems: paginatedAwards,
+    setCurrentPage,
+    setPageSize,
+    resetPage,
+  } = usePagination({
+    items: filtered,
+    initialPageSize: 10,
+  });
 
   function handleFilterCatChange(id: string) {
     setFilterCat(id);
-    setCurrentPage(1);
+    resetPage();
   }
 
   function startCreate() {
@@ -490,31 +499,16 @@ function AwardsAdmin() {
           </TableBody>
         </Table>
 
-        {totalPages > 1 && (
-          <div className="flex items-center justify-between px-4 py-3 border-t border-border bg-secondary/20">
-            <p className="text-xs text-muted-foreground">
-              Page {currentPage} of {totalPages} ({filtered.length} total)
-            </p>
-            <div className="flex items-center gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
-                disabled={currentPage === 1}
-              >
-                Previous
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setCurrentPage((p) => Math.min(p + 1, totalPages))}
-                disabled={currentPage === totalPages}
-              >
-                Next
-              </Button>
-            </div>
-          </div>
-        )}
+        <PaginationControls
+          currentPage={currentPage}
+          totalPages={totalPages}
+          totalItems={totalItems}
+          pageSize={pageSize}
+          onPageChange={setCurrentPage}
+          onPageSizeChange={setPageSize}
+          itemLabel="awards"
+          variant="table"
+        />
       </div>
 
       <DeleteConfirmDialog

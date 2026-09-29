@@ -45,9 +45,10 @@ import {
 } from "@/components/ui/dialog";
 import { ImageUpload } from "@/components/admin/image-upload";
 import { RichTextEditor } from "@/components/ui/rich-text-editor";
-import { toast } from "sonner";
 import { DeleteConfirmDialog } from "@/components/admin/delete-confirm-dialog";
 import { PdfViewer } from "@/components/admin/pdf-viewer";
+import { usePagination } from "@/hooks/use-pagination";
+import { PaginationControls } from "@/components/ui/pagination-controls";
 
 export const Route = createFileRoute("/admin/research")({
   component: ResearchAdmin,
@@ -140,6 +141,30 @@ function ResearchAdmin() {
       return matchesFilter && matchesSearch;
     });
   }, [papers, filter, searchQuery]);
+
+  const {
+    currentPage,
+    totalPages,
+    totalItems,
+    pageSize,
+    paginatedItems: paginatedPapers,
+    setCurrentPage,
+    setPageSize,
+    resetPage,
+  } = usePagination({
+    items: filtered,
+    initialPageSize: 10,
+  });
+
+  const handleFilterChange = (f: PaperStatus | "all") => {
+    setFilter(f);
+    resetPage();
+  };
+
+  const handleSearchChange = (q: string) => {
+    setSearchQuery(q);
+    resetPage();
+  };
 
   return (
     <div className="px-8 py-10 max-w-6xl">
@@ -292,7 +317,7 @@ function ResearchAdmin() {
       {/* Filter Tabs */}
       <div className="mb-6 flex flex-wrap gap-2">
         <button
-          onClick={() => setFilter("all")}
+          onClick={() => handleFilterChange("all")}
           className={`px-3 py-1.5 rounded-full text-xs font-medium ${
             filter === "all"
               ? "bg-primary text-primary-foreground"
@@ -302,7 +327,7 @@ function ResearchAdmin() {
           All ({papers.length})
         </button>
         <button
-          onClick={() => setFilter("pending")}
+          onClick={() => handleFilterChange("pending")}
           className={`px-3 py-1.5 rounded-full text-xs font-medium ${
             filter === "pending"
               ? "bg-primary text-primary-foreground"
@@ -312,7 +337,7 @@ function ResearchAdmin() {
           Pending ({pendingCount})
         </button>
         <button
-          onClick={() => setFilter("approved")}
+          onClick={() => handleFilterChange("approved")}
           className={`px-3 py-1.5 rounded-full text-xs font-medium ${
             filter === "approved"
               ? "bg-primary text-primary-foreground"
@@ -322,7 +347,7 @@ function ResearchAdmin() {
           Approved ({approvedCount})
         </button>
         <button
-          onClick={() => setFilter("rejected")}
+          onClick={() => handleFilterChange("rejected")}
           className={`px-3 py-1.5 rounded-full text-xs font-medium ${
             filter === "rejected"
               ? "bg-primary text-primary-foreground"
@@ -340,7 +365,7 @@ function ResearchAdmin() {
           type="search"
           placeholder="Search papers by title, author, subject..."
           value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
+          onChange={(e) => handleSearchChange(e.target.value)}
           className="pl-9"
         />
       </div>
@@ -366,8 +391,8 @@ function ResearchAdmin() {
                 <TableRowSkeleton columns={7} />
                 <TableRowSkeleton columns={7} />
               </>
-            ) : filtered.length > 0 ? (
-              filtered.map((p) => {
+            ) : paginatedPapers.length > 0 ? (
+              paginatedPapers.map((p) => {
                 const badge = STATUS_BADGES[p.status] || STATUS_BADGES.pending;
                 const Icon = badge.icon;
                 return (
@@ -478,6 +503,17 @@ function ResearchAdmin() {
             )}
           </TableBody>
         </Table>
+
+        <PaginationControls
+          currentPage={currentPage}
+          totalPages={totalPages}
+          totalItems={totalItems}
+          pageSize={pageSize}
+          onPageChange={setCurrentPage}
+          onPageSizeChange={setPageSize}
+          itemLabel="papers"
+          variant="table"
+        />
       </div>
 
       {/* PDF Document Inspection Modal for Admins */}

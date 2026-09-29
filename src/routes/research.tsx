@@ -10,6 +10,8 @@ import { Label } from "@/components/ui/label";
 import { RichTextEditor, RichTextRenderer } from "@/components/ui/rich-text-editor";
 import { sendMail } from "@/lib/utils";
 import { toast } from "sonner";
+import { usePagination } from "@/hooks/use-pagination";
+import { PaginationControls } from "@/components/ui/pagination-controls";
 
 export const Route = createFileRoute("/research")({
   component: ResearchPage,
@@ -28,6 +30,24 @@ function ResearchPage() {
   const subjects = useMemo(() => ["All", ...Array.from(new Set(approved.map((p) => p.subject)))], [approved]);
   const [subject, setSubject] = useState<string>("All");
   const filtered = useMemo(() => approved.filter((p) => subject === "All" || p.subject === subject), [subject, approved]);
+
+  const {
+    currentPage,
+    totalPages,
+    totalItems,
+    pageSize,
+    paginatedItems: paginatedPapers,
+    setCurrentPage,
+    resetPage,
+  } = usePagination({
+    items: filtered,
+    initialPageSize: 8,
+  });
+
+  const handleSubjectChange = (newSubject: string) => {
+    setSubject(newSubject);
+    resetPage();
+  };
 
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState({ title: "", author: "", authorEmail: "", subject: "Mathematics", abstract: "", fileUrl: "" });
@@ -166,7 +186,7 @@ function ResearchPage() {
         {subjects.map((s) => (
           <button
             key={s}
-            onClick={() => setSubject(s)}
+            onClick={() => handleSubjectChange(s)}
             className={`px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition-all border ${
               subject === s
                 ? "bg-primary text-primary-foreground border-primary shadow-sm scale-105"
@@ -184,7 +204,7 @@ function ResearchPage() {
           <RowSkeletonStack count={4} />
         ) : (
           <>
-            {filtered.map((p) => (
+            {paginatedPapers.map((p) => (
               <article
                 key={p.id}
                 className="p-6 sm:p-8 rounded-2xl border border-border bg-card hover:border-primary/50 transition-all duration-300 shadow-xs hover:shadow-md"
@@ -237,6 +257,7 @@ function ResearchPage() {
                 </div>
               </article>
             ))}
+
             {filtered.length === 0 && (
               <div className="text-center py-16 bg-card border border-border rounded-2xl p-6 max-w-lg mx-auto">
                 <BookOpen className="h-10 w-10 text-muted-foreground mx-auto mb-3" />
@@ -244,6 +265,17 @@ function ResearchPage() {
                 <p className="text-xs text-muted-foreground mt-1.5">No published research papers match the selected subject category.</p>
               </div>
             )}
+
+            {/* Pagination Controls */}
+            <PaginationControls
+              currentPage={currentPage}
+              totalPages={totalPages}
+              totalItems={totalItems}
+              pageSize={pageSize}
+              onPageChange={setCurrentPage}
+              itemLabel="research papers"
+              variant="cards"
+            />
           </>
         )}
       </div>

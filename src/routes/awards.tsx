@@ -17,6 +17,8 @@ import {
 import { CardSkeletonGrid } from "@/components/ui/skeleton";
 import { SmartImage } from "@/components/ui/smart-image";
 import { Button } from "@/components/ui/button";
+import { usePagination } from "@/hooks/use-pagination";
+import { PaginationControls } from "@/components/ui/pagination-controls";
 
 export const Route = createFileRoute("/awards")({
   component: AwardsPage,
@@ -124,13 +126,53 @@ function AwardsPage() {
       .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
   }, [awards, awardNameId, division, subcategoryFilter, prizeTier, searchQuery]);
 
+  const {
+    currentPage,
+    totalPages,
+    totalItems,
+    pageSize,
+    paginatedItems: paginatedAwards,
+    setCurrentPage,
+    resetPage,
+  } = usePagination({
+    items: filteredAwards,
+    initialPageSize: 16,
+  });
+
   function resetFilters() {
     setAwardNameId("All");
     setDivision("All");
     setSubcategoryFilter("All");
     setPrizeTier("All");
     setSearchQuery("");
+    resetPage();
   }
+
+  const handleAwardNameChange = (id: string) => {
+    setAwardNameId(id);
+    setSubcategoryFilter("All");
+    resetPage();
+  };
+
+  const handleSubcategoryChange = (sub: string) => {
+    setSubcategoryFilter(sub);
+    resetPage();
+  };
+
+  const handleDivisionChange = (div: Division | "All") => {
+    setDivision(div);
+    resetPage();
+  };
+
+  const handlePrizeTierChange = (tier: string) => {
+    setPrizeTier(tier);
+    resetPage();
+  };
+
+  const handleSearchChange = (query: string) => {
+    setSearchQuery(query);
+    resetPage();
+  };
 
   const activeFiltersCount =
     (awardNameId !== "All" ? 1 : 0) +
@@ -161,10 +203,7 @@ function AwardsPage() {
           {/* Program Category Tabs */}
           <div className="flex items-center gap-2 overflow-x-auto pb-1 snap-x snap-mandatory" style={{ scrollbarWidth: "none" }}>
             <button
-              onClick={() => {
-                setAwardNameId("All");
-                setSubcategoryFilter("All");
-              }}
+              onClick={() => handleAwardNameChange("All")}
               className={`shrink-0 snap-start px-4 sm:px-5 py-2 rounded-xl sm:rounded-2xl text-xs sm:text-sm font-bold transition-all border ${awardNameId === "All"
                 ? "bg-primary text-primary-foreground border-primary shadow-md scale-105"
                 : "bg-card border-border/70 text-muted-foreground hover:text-foreground hover:bg-secondary/60"
@@ -177,10 +216,7 @@ function AwardsPage() {
               return (
                 <button
                   key={awn.id}
-                  onClick={() => {
-                    setAwardNameId(awn.id);
-                    setSubcategoryFilter("All");
-                  }}
+                  onClick={() => handleAwardNameChange(awn.id)}
                   className={`shrink-0 snap-start px-4 sm:px-5 py-2 rounded-xl sm:rounded-2xl text-xs sm:text-sm font-bold transition-all border ${awardNameId === awn.id
                     ? "bg-primary text-primary-foreground border-primary shadow-md scale-105"
                     : "bg-card border-border/70 text-muted-foreground hover:text-foreground hover:bg-secondary/60"
@@ -199,7 +235,7 @@ function AwardsPage() {
                 <Tag className="h-3 w-3" /> Sub-Category:
               </span>
               <button
-                onClick={() => setSubcategoryFilter("All")}
+                onClick={() => handleSubcategoryChange("All")}
                 className={`shrink-0 px-3 py-1 rounded-full text-[11px] sm:text-xs font-semibold border transition-colors ${subcategoryFilter === "All"
                   ? "bg-accent text-accent-foreground border-accent"
                   : "bg-card border-border/70 text-muted-foreground hover:bg-secondary"
@@ -210,7 +246,7 @@ function AwardsPage() {
               {(selectedAwardName?.subcategories ?? []).map((sub) => (
                 <button
                   key={sub}
-                  onClick={() => setSubcategoryFilter(sub)}
+                  onClick={() => handleSubcategoryChange(sub)}
                   className={`shrink-0 px-3 py-1 rounded-full text-[11px] sm:text-xs font-semibold border transition-colors ${subcategoryFilter === sub
                     ? "bg-accent text-accent-foreground border-accent"
                     : "bg-card border-border/70 text-muted-foreground hover:bg-secondary"
@@ -231,7 +267,7 @@ function AwardsPage() {
                 type="search"
                 placeholder="Search students..."
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                onChange={(e) => handleSearchChange(e.target.value)}
                 className="w-full pl-8 pr-2.5 py-1.5 rounded-xl bg-background border border-border/70 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary/50"
               />
             </div>
@@ -239,7 +275,7 @@ function AwardsPage() {
             {/* Division Select */}
             <select
               value={division}
-              onChange={(e) => setDivision(e.target.value as Division | "All")}
+              onChange={(e) => handleDivisionChange(e.target.value as Division | "All")}
               className="px-2 sm:px-3.5 py-1.5 rounded-xl bg-background border border-border/70 text-xs sm:text-sm font-bold shrink-0 focus:outline-none focus:ring-2 focus:ring-primary/50"
             >
               <option value="All">All Divisions</option>
@@ -251,7 +287,7 @@ function AwardsPage() {
             {/* Prize Tier Select - hidden on mobile for ultra-compact layout */}
             <select
               value={prizeTier}
-              onChange={(e) => setPrizeTier(e.target.value)}
+              onChange={(e) => handlePrizeTierChange(e.target.value)}
               className="hidden md:block px-3.5 py-1.5 rounded-xl bg-background border border-border/70 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-primary/50 shrink-0"
             >
               <option value="All">All Tiers</option>
@@ -298,116 +334,129 @@ function AwardsPage() {
         {loading ? (
           <CardSkeletonGrid count={8} />
         ) : filteredAwards.length > 0 ? (
-          viewMode === "grid" ? (
-            /* Grid View: 2 columns per row on mobile (grid-cols-2) */
-            <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6">
-              {filteredAwards.map((w) => {
-                const awn = awardNames.find((c) => c.id === w.awardNameId);
-                const grade = getPrizeGrade(w.prize);
-                const badgeStyle = getPrizeBadgeStyle(grade);
-                const classAndSection = formatClassAndSection(w.division, w.section);
-
-                return (
-                  <article
-                    key={w.id}
-                    className="group rounded-[14px] border border-primary/25 dark:border-primary/40 bg-card overflow-hidden flex flex-col h-full transition-all duration-300 hover:border-primary hover:-translate-y-1 hover:shadow-lg hover:shadow-primary/10"
-                  >
-                    {/* Upper Portion: Position & Competition Name (with Category) in a Flex Column */}
-                    <div className="px-3 py-2.5 sm:px-3.5 sm:py-3 flex flex-col gap-1.5 border-b border-primary/15 dark:border-primary/30 bg-card shrink-0">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className={`text-[9px] sm:text-[10px] px-2.5 py-0.5 rounded-full ${badgeStyle} tracking-wide font-extrabold shrink-0`}>
-                          {w.prize}
-                        </span>
-                        {w.sectionLabel ? (
-                          <span className="text-[10px] sm:text-[11px] font-bold text-muted-foreground truncate">
-                            {w.sectionLabel}
-                          </span>
-                        ) : null}
-                      </div>
-                      <h3 className="font-extrabold text-xs sm:text-sm text-foreground line-clamp-1 leading-snug">
-                        {awn?.name || "Award"}
-                        {w.subcategory ? (
-                          <span className="text-muted-foreground font-medium"> — {w.subcategory}</span>
-                        ) : null}
-                      </h3>
-                    </div>
-
-                    {/* Image Container with Floating iOS Glassmorphism Focus Area at Bottom */}
-                    <div className="relative aspect-square w-full bg-secondary overflow-hidden shrink-0 mt-auto">
-                      <SmartImage
-                        src={w.photoUrl}
-                        alt={w.recipientName}
-                        fallbackName={w.recipientName}
-                        fallbackType="card"
-                        className="absolute inset-0 w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
-                        loading="lazy"
-                      />
-
-                      {/* Floating iOS Glassmorphism Focus Card for Student Name & Info */}
-                      <div className="absolute bottom-2 left-2 right-2 sm:bottom-2.5 sm:left-2.5 sm:right-2.5 z-10 p-2 sm:p-2.5 rounded-xl bg-white/85 dark:bg-slate-950/85 backdrop-blur-xl border border-white/70 dark:border-white/15 shadow-md transition-all duration-300 group-hover:bg-white/95 dark:group-hover:bg-slate-950/95 group-hover:shadow-lg">
-                        <p className="text-xs sm:text-sm font-extrabold text-foreground truncate group-hover:text-primary transition-colors">
-                          {w.recipientName}
-                        </p>
-                        <p className="text-[10px] sm:text-xs font-semibold text-muted-foreground mt-0.5 truncate">
-                          {classAndSection}
-                        </p>
-                      </div>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-          ) : (
-            /* List View */
-            <div className="bg-card border border-primary/25 dark:border-primary/40 rounded-[14px] overflow-hidden shadow-xs">
-              <div className="divide-y divide-slate-200 dark:divide-slate-800">
-                {filteredAwards.map((w) => {
+          <>
+            {viewMode === "grid" ? (
+              /* Grid View: 2 columns per row on mobile (grid-cols-2) */
+              <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6">
+                {paginatedAwards.map((w) => {
                   const awn = awardNames.find((c) => c.id === w.awardNameId);
                   const grade = getPrizeGrade(w.prize);
                   const badgeStyle = getPrizeBadgeStyle(grade);
                   const classAndSection = formatClassAndSection(w.division, w.section);
 
                   return (
-                    <div
+                    <article
                       key={w.id}
-                      className="p-3 sm:p-5 flex items-center justify-between gap-3 hover:bg-secondary/40 transition-colors"
+                      className="group rounded-[14px] border border-primary/25 dark:border-primary/40 bg-card overflow-hidden flex flex-col h-full transition-all duration-300 hover:border-primary hover:-translate-y-1 hover:shadow-lg hover:shadow-primary/10"
                     >
-                      <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-xl overflow-hidden bg-slate-900 shrink-0 border border-primary/30 relative">
-                          <SmartImage
-                            src={w.photoUrl}
-                            alt={w.recipientName}
-                            fallbackName={w.recipientName}
-                            fallbackType="avatar"
-                            className="w-full h-full object-cover"
-                          />
-                        </div>
-                        <div className="flex flex-col gap-0.5 min-w-0">
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <span className={`text-[9px] sm:text-[10px] px-2.5 py-0.5 rounded-full ${badgeStyle} font-extrabold w-fit`}>
-                              {w.prize}
+                      {/* Upper Portion: Position & Competition Name (with Category) in a Flex Column */}
+                      <div className="px-3 py-2.5 sm:px-3.5 sm:py-3 flex flex-col gap-1.5 border-b border-primary/15 dark:border-primary/30 bg-card shrink-0">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className={`text-[9px] sm:text-[10px] px-2.5 py-0.5 rounded-full ${badgeStyle} tracking-wide font-extrabold shrink-0`}>
+                            {w.prize}
+                          </span>
+                          {w.sectionLabel ? (
+                            <span className="text-[10px] sm:text-[11px] font-bold text-muted-foreground truncate">
+                              {w.sectionLabel}
                             </span>
-                            {w.sectionLabel ? (
-                              <span className="text-[10px] font-bold text-muted-foreground">
-                                {w.sectionLabel}
-                              </span>
-                            ) : null}
-                          </div>
-                          <p className="font-extrabold text-xs sm:text-sm text-foreground truncate mt-0.5">
-                            {awn?.name || "Award"}
-                            {w.subcategory ? <span className="text-muted-foreground font-medium"> — {w.subcategory}</span> : null}
+                          ) : null}
+                        </div>
+                        <h3 className="font-extrabold text-xs sm:text-sm text-foreground line-clamp-1 leading-snug">
+                          {awn?.name || "Award"}
+                          {w.subcategory ? (
+                            <span className="text-muted-foreground font-medium"> — {w.subcategory}</span>
+                          ) : null}
+                        </h3>
+                      </div>
+
+                      {/* Image Container with Floating iOS Glassmorphism Focus Area at Bottom */}
+                      <div className="relative aspect-square w-full bg-secondary overflow-hidden shrink-0 mt-auto">
+                        <SmartImage
+                          src={w.photoUrl}
+                          alt={w.recipientName}
+                          fallbackName={w.recipientName}
+                          fallbackType="card"
+                          className="absolute inset-0 w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
+                          loading="lazy"
+                        />
+
+                        {/* Floating iOS Glassmorphism Focus Card for Student Name & Info */}
+                        <div className="absolute bottom-2 left-2 right-2 sm:bottom-2.5 sm:left-2.5 sm:right-2.5 z-10 p-2 sm:p-2.5 rounded-xl bg-white/85 dark:bg-slate-950/85 backdrop-blur-xl border border-white/70 dark:border-white/15 shadow-md transition-all duration-300 group-hover:bg-white/95 dark:group-hover:bg-slate-950/95 group-hover:shadow-lg">
+                          <p className="text-xs sm:text-sm font-extrabold text-foreground truncate group-hover:text-primary transition-colors">
+                            {w.recipientName}
                           </p>
-                          <p className="text-[11px] sm:text-xs text-muted-foreground truncate font-medium">
-                            <span className="text-foreground font-bold">{w.recipientName}</span> • {classAndSection}
+                          <p className="text-[10px] sm:text-xs font-semibold text-muted-foreground mt-0.5 truncate">
+                            {classAndSection}
                           </p>
                         </div>
                       </div>
-                    </div>
+                    </article>
                   );
                 })}
               </div>
-            </div>
-          )
+            ) : (
+              /* List View */
+              <div className="bg-card border border-primary/25 dark:border-primary/40 rounded-[14px] overflow-hidden shadow-xs">
+                <div className="divide-y divide-slate-200 dark:divide-slate-800">
+                  {paginatedAwards.map((w) => {
+                    const awn = awardNames.find((c) => c.id === w.awardNameId);
+                    const grade = getPrizeGrade(w.prize);
+                    const badgeStyle = getPrizeBadgeStyle(grade);
+                    const classAndSection = formatClassAndSection(w.division, w.section);
+
+                    return (
+                      <div
+                        key={w.id}
+                        className="p-3 sm:p-5 flex items-center justify-between gap-3 hover:bg-secondary/40 transition-colors"
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-xl overflow-hidden bg-slate-900 shrink-0 border border-primary/30 relative">
+                            <SmartImage
+                              src={w.photoUrl}
+                              alt={w.recipientName}
+                              fallbackName={w.recipientName}
+                              fallbackType="avatar"
+                              className="w-full h-full object-cover"
+                            />
+                          </div>
+                          <div className="flex flex-col gap-0.5 min-w-0">
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <span className={`text-[9px] sm:text-[10px] px-2.5 py-0.5 rounded-full ${badgeStyle} font-extrabold w-fit`}>
+                                {w.prize}
+                              </span>
+                              {w.sectionLabel ? (
+                                <span className="text-[10px] font-bold text-muted-foreground">
+                                  {w.sectionLabel}
+                                </span>
+                              ) : null}
+                            </div>
+                            <p className="font-extrabold text-xs sm:text-sm text-foreground truncate mt-0.5">
+                              {awn?.name || "Award"}
+                              {w.subcategory ? <span className="text-muted-foreground font-medium"> — {w.subcategory}</span> : null}
+                            </p>
+                            <p className="text-[11px] sm:text-xs text-muted-foreground truncate font-medium">
+                              <span className="text-foreground font-bold">{w.recipientName}</span> • {classAndSection}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* Pagination Controls */}
+            <PaginationControls
+              currentPage={currentPage}
+              totalPages={totalPages}
+              totalItems={totalItems}
+              pageSize={pageSize}
+              onPageChange={setCurrentPage}
+              itemLabel="awards"
+              variant="cards"
+            />
+          </>
         ) : (
           /* Empty State */
           <div className="text-center py-16 bg-card border border-border rounded-[14px] p-6 max-w-lg mx-auto">

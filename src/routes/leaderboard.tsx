@@ -5,6 +5,8 @@ import { useStore, DIVISIONS, type Division, PRIZE_POINTS, useIsLoading } from "
 import { CardSkeletonGrid } from "@/components/ui/skeleton";
 import { SmartImage } from "@/components/ui/smart-image";
 import { Button } from "@/components/ui/button";
+import { usePagination } from "@/hooks/use-pagination";
+import { PaginationControls } from "@/components/ui/pagination-controls";
 
 export const Route = createFileRoute("/leaderboard")({
   component: LeaderboardPage,
@@ -82,6 +84,29 @@ function LeaderboardPage() {
     });
   }, [leaderboard]);
 
+  const {
+    currentPage,
+    totalPages,
+    totalItems,
+    pageSize,
+    paginatedItems: paginatedLeaderboard,
+    setCurrentPage,
+    resetPage,
+  } = usePagination({
+    items: leaderboardWithRanks,
+    initialPageSize: 20,
+  });
+
+  const handleDivisionChange = (div: Division | "All") => {
+    setDivision(div);
+    resetPage();
+  };
+
+  const handleSearchChange = (q: string) => {
+    setSearchQuery(q);
+    resetPage();
+  };
+
   // For the graphical podium representation, pick 1 student per top 3 distinct rank tier
   const first = leaderboardWithRanks.find((i) => i.rank === 1) || leaderboardWithRanks[0];
   const second = leaderboardWithRanks.find((i) => i.rank === 2) || leaderboardWithRanks[1];
@@ -116,7 +141,7 @@ function LeaderboardPage() {
             <Funnel className="h-4 w-4 text-muted-foreground hidden sm:block" />
             <select
               value={division}
-              onChange={(e) => setDivision(e.target.value as Division | "All")}
+              onChange={(e) => handleDivisionChange(e.target.value as Division | "All")}
               className="px-3.5 py-1.5 rounded-xl bg-background border border-border text-xs font-bold focus:outline-none focus:ring-2 focus:ring-primary/40"
             >
               <option value="All">All Divisions</option>
@@ -133,7 +158,7 @@ function LeaderboardPage() {
               type="search"
               placeholder="Search student or class..."
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              onChange={(e) => handleSearchChange(e.target.value)}
               className="w-full pl-8 pr-3 py-1.5 rounded-xl bg-background border border-border text-xs focus:outline-none focus:ring-2 focus:ring-primary/40"
             />
           </div>
@@ -246,42 +271,55 @@ function LeaderboardPage() {
           <div className="bg-card border border-border/60 rounded-3xl p-6 overflow-hidden">
             <h3 className="font-display text-xl font-bold mb-6 text-foreground">Rankings</h3>
 
-            {leaderboardWithRanks.length > 0 ? (
-              <div className="divide-y divide-border/40">
-                {leaderboardWithRanks.map((item) => (
-                  <div key={item.student.id} className="py-4 flex items-center justify-between gap-4 hover:bg-secondary/30 px-4 rounded-xl transition-colors">
-                    <div className="flex items-center gap-4 min-w-0">
-                      <span className={`w-8 text-center font-display text-lg font-bold shrink-0 ${item.rank === 1 ? "text-primary font-black" : item.rank <= 3 ? "text-foreground font-bold" : "text-muted-foreground"}`}>
-                        #{item.rank}
-                      </span>
-                      <div className="w-10 h-10 rounded-full overflow-hidden border border-border shrink-0 bg-slate-900 relative">
-                        <SmartImage
-                          src={item.student.photoUrl || item.photoUrl}
-                          alt={item.student.name}
-                          fallbackName={item.student.name}
-                          fallbackType="avatar"
-                          className="w-full h-full object-cover"
-                        />
+            {paginatedLeaderboard.length > 0 ? (
+              <>
+                <div className="divide-y divide-border/40">
+                  {paginatedLeaderboard.map((item) => (
+                    <div key={item.student.id} className="py-4 flex items-center justify-between gap-4 hover:bg-secondary/30 px-4 rounded-xl transition-colors">
+                      <div className="flex items-center gap-4 min-w-0">
+                        <span className={`w-8 text-center font-display text-lg font-bold shrink-0 ${item.rank === 1 ? "text-primary font-black" : item.rank <= 3 ? "text-foreground font-bold" : "text-muted-foreground"}`}>
+                          #{item.rank}
+                        </span>
+                        <div className="w-10 h-10 rounded-full overflow-hidden border border-border shrink-0 bg-slate-900 relative">
+                          <SmartImage
+                            src={item.student.photoUrl || item.photoUrl}
+                            alt={item.student.name}
+                            fallbackName={item.student.name}
+                            fallbackType="avatar"
+                            className="w-full h-full object-cover"
+                          />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="font-bold text-foreground truncate">{item.student.name}</p>
+                          <p className="text-xs text-muted-foreground">{item.student.division} {item.student.section ? `• Sec ${item.student.section}` : ""}</p>
+                        </div>
                       </div>
-                      <div className="min-w-0">
-                        <p className="font-bold text-foreground truncate">{item.student.name}</p>
-                        <p className="text-xs text-muted-foreground">{item.student.division} {item.student.section ? `• Sec ${item.student.section}` : ""}</p>
-                      </div>
-                    </div>
 
-                    <div className="flex items-center gap-6 shrink-0">
-                      <div className="hidden sm:flex items-center gap-4 text-xs text-muted-foreground">
-                        <span>{item.awardsCount} awards</span>
-                        {item.starsCount > 0 && <span className="text-primary font-semibold">{item.starsCount} Stars</span>}
-                      </div>
-                      <div className="flex items-center gap-1.5 bg-primary/10 px-3.5 py-1.5 rounded-full border border-primary/20">
-                        <Diamond className="h-3.5 w-3.5 text-primary" />
-                        <span className="text-sm font-extrabold text-primary">{item.points} pts</span>
+                      <div className="flex items-center gap-6 shrink-0">
+                        <div className="hidden sm:flex items-center gap-4 text-xs text-muted-foreground">
+                          <span>{item.awardsCount} awards</span>
+                          {item.starsCount > 0 && <span className="text-primary font-semibold">{item.starsCount} Stars</span>}
+                        </div>
+                        <div className="flex items-center gap-1.5 bg-primary/10 px-3.5 py-1.5 rounded-full border border-primary/20">
+                          <Diamond className="h-3.5 w-3.5 text-primary" />
+                          <span className="text-sm font-extrabold text-primary">{item.points} pts</span>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+
+                {/* Pagination Controls */}
+                <PaginationControls
+                  currentPage={currentPage}
+                  totalPages={totalPages}
+                  totalItems={totalItems}
+                  pageSize={pageSize}
+                  onPageChange={setCurrentPage}
+                  itemLabel="students"
+                  variant="cards"
+                />
+              </>
             ) : (
               <div className="text-center py-16 text-muted-foreground">No leaderboard entries found.</div>
             )}
