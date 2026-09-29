@@ -297,6 +297,9 @@ export const awardNameActions = {
     syncCache();
     if (target) logAction("delete", "award_name", `Deleted Award Name: ${target.name}`);
   },
+  delete: async (id: string) => {
+    return awardNameActions.remove(id);
+  },
 };
 
 export const studentActions = {
@@ -338,6 +341,9 @@ export const studentActions = {
     emit();
     syncCache();
     if (target) logAction("delete", "student", `Deleted Student: ${target.name}`);
+  },
+  delete: async (id: string) => {
+    return studentActions.remove(id);
   },
 };
 
@@ -388,6 +394,9 @@ export const awardActions = {
     syncCache();
     if (target) logAction("delete", "award", `Deleted Award for: ${target.recipientName}`);
   },
+  delete: async (id: string) => {
+    return awardActions.remove(id);
+  },
 };
 
 export const starActions = {
@@ -431,6 +440,9 @@ export const starActions = {
     emit();
     syncCache();
     if (target) logAction("delete", "star", `Deleted Star for: ${target.studentName}`);
+  },
+  delete: async (id: string) => {
+    return starActions.remove(id);
   },
 };
 
@@ -478,6 +490,9 @@ export const paperActions = {
     syncCache();
     if (target) logAction("delete", "paper", `Deleted Research Paper: ${target.title}`);
   },
+  delete: async (id: string) => {
+    return paperActions.remove(id);
+  },
 };
 
 export const adminUserActions = {
@@ -522,5 +537,8 @@ export const adminUserActions = {
     if (target) {
       logAction("delete", "user", `Deleted User: ${target.email}`);
     }
-  }
+  },
+  delete: async (id: string) => {
+    return adminUserActions.remove(id);
+  },
 };

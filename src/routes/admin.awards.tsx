@@ -461,11 +461,21 @@ function AwardsAdmin() {
                     </TableCell>
                     <TableCell className="text-right">
                       <div className="flex items-center justify-end gap-1">
-                        <Button variant="ghost" size="sm" onClick={() => startEdit(a)}>
+                        <Button variant="ghost" size="sm" onClick={() => startEdit(a)} title="Edit">
                           <PencilSimple className="h-4 w-4" />
                         </Button>
-                        <Button variant="ghost" size="sm" onClick={() => awardActions.delete(a.id)}>
-                          <Trash className="h-4 w-4 text-destructive" />
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="h-8 w-8 text-destructive hover:text-destructive hover:bg-destructive/10"
+                          onClick={() => {
+                            if (confirm(`Delete award for "${a.recipientName}" (${a.prize})?`)) {
+                              awardActions.remove(a.id);
+                            }
+                          }}
+                          title="Delete"
+                        >
+                          <Trash className="h-4 w-4" />
                         </Button>
                       </div>
                     </TableCell>
