@@ -24,6 +24,8 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { DeleteConfirmDialog } from "@/components/admin/delete-confirm-dialog";
+import { usePagination } from "@/hooks/use-pagination";
+import { PaginationControls } from "@/components/ui/pagination-controls";
 
 export const Route = createFileRoute("/admin/award-names")({
   component: AwardNamesPage,
@@ -138,6 +140,25 @@ function AwardNamesPage() {
         (c.subcategories && c.subcategories.some((sub) => sub.toLowerCase().includes(q)))
     );
   }, [awardNames, searchQuery]);
+
+  const {
+    currentPage,
+    totalPages,
+    totalItems,
+    pageSize,
+    paginatedItems: paginatedAwardNames,
+    setCurrentPage,
+    setPageSize,
+    resetPage,
+  } = usePagination({
+    items: filtered,
+    initialPageSize: 10,
+  });
+
+  const handleSearchChange = (q: string) => {
+    setSearchQuery(q);
+    resetPage();
+  };
 
   // An award name is "locked" (can't change subcategories/hasSections) if it
   // already has at least one award attached to it.
@@ -289,7 +310,7 @@ function AwardNamesPage() {
           type="search"
           placeholder="Search award names, descriptions..."
           value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
+          onChange={(e) => handleSearchChange(e.target.value)}
           className="pl-9"
         />
       </div>
@@ -314,8 +335,8 @@ function AwardNamesPage() {
                 <TableRowSkeleton columns={6} />
                 <TableRowSkeleton columns={6} />
               </>
-            ) : filtered.length > 0 ? (
-              filtered.map((c) => {
+            ) : paginatedAwardNames.length > 0 ? (
+              paginatedAwardNames.map((c) => {
                 const count = awardsByName[c.id] ?? 0;
                 return (
                   <TableRow key={c.id}>
@@ -399,6 +420,17 @@ function AwardNamesPage() {
             )}
           </TableBody>
         </Table>
+
+        <PaginationControls
+          currentPage={currentPage}
+          totalPages={totalPages}
+          totalItems={totalItems}
+          pageSize={pageSize}
+          onPageChange={setCurrentPage}
+          onPageSizeChange={setPageSize}
+          itemLabel="award names"
+          variant="table"
+        />
       </div>
 
       <DeleteConfirmDialog

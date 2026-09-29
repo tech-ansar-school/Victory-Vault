@@ -6,10 +6,6 @@ import {
   ClockCounterClockwise,
   CalendarBlank,
   Info,
-  CaretLeft,
-  CaretRight,
-  CaretDoubleLeft,
-  CaretDoubleRight,
 } from "@phosphor-icons/react";
 import { useStore } from "@/lib/store";
 import {
@@ -21,7 +17,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
+import { usePagination } from "@/hooks/use-pagination";
+import { PaginationControls } from "@/components/ui/pagination-controls";
 
 export const Route = createFileRoute("/admin/logs")({
   component: LogsAdmin,
@@ -32,8 +29,6 @@ function LogsAdmin() {
   const logs = useStore((s) => s.actionLogs);
 
   const [searchQuery, setSearchQuery] = useState("");
-  const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
 
   // Authorization check: only admin and super_admin can see logs
   const isAuthorized = currentUser && (currentUser.role === "admin" || currentUser.role === "super_admin");
@@ -50,27 +45,24 @@ function LogsAdmin() {
     );
   }, [logs, searchQuery]);
 
-  // Reset page when search or pageSize changes
+  const {
+    currentPage,
+    totalPages,
+    totalItems,
+    pageSize,
+    paginatedItems: paginatedLogs,
+    setCurrentPage,
+    setPageSize,
+    resetPage,
+  } = usePagination({
+    items: filtered,
+    initialPageSize: 10,
+  });
+
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearchQuery(e.target.value);
-    setCurrentPage(1);
+    resetPage();
   };
-
-  const handlePageSizeChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    setPageSize(Number(e.target.value));
-    setCurrentPage(1);
-  };
-
-  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
-  const validCurrentPage = Math.min(currentPage, totalPages);
-
-  const paginatedLogs = useMemo(() => {
-    const start = (validCurrentPage - 1) * pageSize;
-    return filtered.slice(start, start + pageSize);
-  }, [filtered, validCurrentPage, pageSize]);
-
-  const startItem = filtered.length === 0 ? 0 : (validCurrentPage - 1) * pageSize + 1;
-  const endItem = Math.min(validCurrentPage * pageSize, filtered.length);
 
   if (!isAuthorized) {
     return (
@@ -92,31 +84,15 @@ function LogsAdmin() {
         <p className="mt-2 text-muted-foreground">Track console changes, insertions, and deletions to monitor database operations.</p>
       </div>
 
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="relative max-w-sm w-full">
-          <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input 
-            type="search" 
-            placeholder="Search logs by user, action, details..." 
-            value={searchQuery}
-            onChange={handleSearchChange}
-            className="pl-9 rounded-xl"
-          />
-        </div>
-
-        <div className="flex items-center gap-3 text-xs sm:text-sm text-muted-foreground">
-          <span>Rows per page:</span>
-          <select
-            value={pageSize}
-            onChange={handlePageSizeChange}
-            className="h-9 px-2.5 rounded-xl border border-input bg-background font-semibold focus:outline-none focus:ring-2 focus:ring-primary/50 text-xs"
-          >
-            <option value={10}>10</option>
-            <option value={20}>20</option>
-            <option value={50}>50</option>
-            <option value={100}>100</option>
-          </select>
-        </div>
+      <div className="relative max-w-sm w-full">
+        <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+        <Input 
+          type="search" 
+          placeholder="Search logs by user, action, details..." 
+          value={searchQuery}
+          onChange={handleSearchChange}
+          className="pl-9"
+        />
       </div>
 
       <div className="rounded-xl border border-border bg-card overflow-hidden shadow-sm">
@@ -170,62 +146,17 @@ function LogsAdmin() {
           </TableBody>
         </Table>
 
-        {/* Pagination Footer Toolbar */}
-        <div className="p-4 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-4 bg-secondary/20">
-          <p className="text-xs text-muted-foreground font-medium">
-            Showing <span className="font-bold text-foreground">{startItem}</span> to{" "}
-            <span className="font-bold text-foreground">{endItem}</span> of{" "}
-            <span className="font-bold text-foreground">{filtered.length}</span> audit logs
-          </p>
-
-          <div className="flex items-center gap-1.5">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setCurrentPage(1)}
-              disabled={validCurrentPage === 1}
-              className="h-8 w-8 p-0 rounded-lg"
-              title="First Page"
-            >
-              <CaretDoubleLeft className="h-4 w-4" />
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-              disabled={validCurrentPage === 1}
-              className="h-8 w-8 p-0 rounded-lg"
-              title="Previous Page"
-            >
-              <CaretLeft className="h-4 w-4" />
-            </Button>
-
-            <span className="px-3 text-xs font-bold text-foreground">
-              Page {validCurrentPage} of {totalPages}
-            </span>
-
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-              disabled={validCurrentPage === totalPages}
-              className="h-8 w-8 p-0 rounded-lg"
-              title="Next Page"
-            >
-              <CaretRight className="h-4 w-4" />
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setCurrentPage(totalPages)}
-              disabled={validCurrentPage === totalPages}
-              className="h-8 w-8 p-0 rounded-lg"
-              title="Last Page"
-            >
-              <CaretDoubleRight className="h-4 w-4" />
-            </Button>
-          </div>
-        </div>
+        <PaginationControls
+          currentPage={currentPage}
+          totalPages={totalPages}
+          totalItems={totalItems}
+          pageSize={pageSize}
+          onPageChange={setCurrentPage}
+          onPageSizeChange={setPageSize}
+          pageSizeOptions={[10, 20, 50, 100]}
+          itemLabel="audit logs"
+          variant="table"
+        />
       </div>
     </div>
   );

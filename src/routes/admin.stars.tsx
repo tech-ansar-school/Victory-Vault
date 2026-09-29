@@ -19,6 +19,8 @@ import {
 import { ImageUpload } from "@/components/admin/image-upload";
 import { StudentCombobox } from "@/components/admin/student-combobox";
 import { DeleteConfirmDialog } from "@/components/admin/delete-confirm-dialog";
+import { usePagination } from "@/hooks/use-pagination";
+import { PaginationControls } from "@/components/ui/pagination-controls";
 
 export const Route = createFileRoute("/admin/stars")({
   component: StarsAdmin,
@@ -44,6 +46,19 @@ function StarsAdmin() {
   const [editing, setEditing] = useState<Star | null>(null);
   const [starToDelete, setStarToDelete] = useState<Star | null>(null);
   const [draft, setDraft] = useState<Omit<Star, "id">>(empty());
+
+  const {
+    currentPage,
+    totalPages,
+    totalItems,
+    pageSize,
+    paginatedItems: paginatedStars,
+    setCurrentPage,
+    setPageSize,
+  } = usePagination({
+    items: stars,
+    initialPageSize: 10,
+  });
 
   function startCreate() { setEditing(null); setDraft(empty()); setOpen(true); }
   function startEdit(s: Star) { setEditing(s); setDraft({ ...s }); setOpen(true); }
@@ -185,8 +200,8 @@ function StarsAdmin() {
                 <TableRowSkeleton columns={5} />
                 <TableRowSkeleton columns={5} />
               </>
-            ) : stars.length > 0 ? (
-              stars.map((s) => (
+            ) : paginatedStars.length > 0 ? (
+              paginatedStars.map((s) => (
                 <TableRow key={s.id}>
                   <TableCell>
                     <div className="h-10 w-10 shrink-0 rounded-full overflow-hidden bg-muted ring-1 ring-border">
@@ -225,6 +240,17 @@ function StarsAdmin() {
             )}
           </TableBody>
         </Table>
+
+        <PaginationControls
+          currentPage={currentPage}
+          totalPages={totalPages}
+          totalItems={totalItems}
+          pageSize={pageSize}
+          onPageChange={setCurrentPage}
+          onPageSizeChange={setPageSize}
+          itemLabel="stars"
+          variant="table"
+        />
       </div>
 
       <DeleteConfirmDialog

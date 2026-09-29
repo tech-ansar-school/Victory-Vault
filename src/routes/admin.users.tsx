@@ -13,6 +13,8 @@ import {
 } from "@/components/ui/dialog";
 import { Checkbox } from "@/components/ui/checkbox";
 import { DeleteConfirmDialog } from "@/components/admin/delete-confirm-dialog";
+import { usePagination } from "@/hooks/use-pagination";
+import { PaginationControls } from "@/components/ui/pagination-controls";
 
 export const Route = createFileRoute("/admin/users")({
   component: UsersAdmin,
@@ -39,6 +41,25 @@ function UsersAdmin() {
     const q = searchQuery.toLowerCase();
     return adminUsers.filter(u => !q || u.email.toLowerCase().includes(q) || u.role.toLowerCase().includes(q));
   }, [adminUsers, searchQuery]);
+
+  const {
+    currentPage,
+    totalPages,
+    totalItems,
+    pageSize,
+    paginatedItems: paginatedUsers,
+    setCurrentPage,
+    setPageSize,
+    resetPage,
+  } = usePagination({
+    items: filtered,
+    initialPageSize: 10,
+  });
+
+  const handleSearchChange = (q: string) => {
+    setSearchQuery(q);
+    resetPage();
+  };
 
   if (!isAuthorized) {
     return (
@@ -145,7 +166,7 @@ function UsersAdmin() {
           type="search" 
           placeholder="Search users by email or role..." 
           value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
+          onChange={(e) => handleSearchChange(e.target.value)}
           className="pl-9"
         />
       </div>
@@ -161,7 +182,7 @@ function UsersAdmin() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {filtered.map(u => (
+            {paginatedUsers.map(u => (
               <TableRow key={u.id}>
                 <TableCell className="font-medium flex items-center gap-2">
                   <User className="h-4 w-4 text-muted-foreground" />
@@ -206,6 +227,17 @@ function UsersAdmin() {
             )}
           </TableBody>
         </Table>
+
+        <PaginationControls
+          currentPage={currentPage}
+          totalPages={totalPages}
+          totalItems={totalItems}
+          pageSize={pageSize}
+          onPageChange={setCurrentPage}
+          onPageSizeChange={setPageSize}
+          itemLabel="users"
+          variant="table"
+        />
       </div>
 
       <DeleteConfirmDialog
