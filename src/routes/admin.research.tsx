@@ -38,6 +38,7 @@ import { SmartImage } from "@/components/ui/smart-image";
 import { RichTextEditor, RichTextRenderer } from "@/components/ui/rich-text-editor";
 import { sendMail } from "@/lib/utils";
 import { toast } from "sonner";
+import { DeleteConfirmDialog } from "@/components/admin/delete-confirm-dialog";
 
 export const Route = createFileRoute("/admin/research")({
   component: ResearchAdmin,
@@ -79,6 +80,7 @@ function ResearchAdmin() {
 
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Paper | null>(null);
+  const [paperToDelete, setPaperToDelete] = useState<Paper | null>(null);
   const [draft, setDraft] = useState<Omit<Paper, "id">>(empty());
   const [filter, setFilter] = useState<PaperStatus | "all">("all");
 
@@ -458,12 +460,7 @@ function ResearchAdmin() {
                   <Button
                     variant="ghost"
                     size="sm"
-                    onClick={() => {
-                      if (confirm(`Delete paper "${p.title}" permanently?`)) {
-                        paperActions.remove(p.id);
-                        toast.success("Paper deleted");
-                      }
-                    }}
+                    onClick={() => setPaperToDelete(p)}
                     className="rounded-xl text-red-500 hover:text-red-600 hover:bg-red-500/10"
                     title="Delete Paper"
                   >
@@ -557,6 +554,26 @@ function ResearchAdmin() {
           </DialogContent>
         </Dialog>
       )}
+
+      <DeleteConfirmDialog
+        open={!!paperToDelete}
+        onOpenChange={(isOpen) => !isOpen && setPaperToDelete(null)}
+        title="Delete Paper"
+        description={
+          paperToDelete ? (
+            <>
+              Permanently delete <strong className="text-foreground">"{paperToDelete.title}"</strong> by {paperToDelete.author}?
+            </>
+          ) : null
+        }
+        onConfirm={async () => {
+          if (paperToDelete) {
+            await paperActions.remove(paperToDelete.id);
+            toast.success("Paper deleted successfully");
+            setPaperToDelete(null);
+          }
+        }}
+      />
     </div>
   );
 }

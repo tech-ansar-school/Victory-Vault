@@ -12,6 +12,7 @@ import {
   Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger,
 } from "@/components/ui/dialog";
 import { Checkbox } from "@/components/ui/checkbox";
+import { DeleteConfirmDialog } from "@/components/admin/delete-confirm-dialog";
 
 export const Route = createFileRoute("/admin/users")({
   component: UsersAdmin,
@@ -28,6 +29,7 @@ function UsersAdmin() {
   const [searchQuery, setSearchQuery] = useState("");
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<CustomUser | null>(null);
+  const [userToDelete, setUserToDelete] = useState<CustomUser | null>(null);
   const [draft, setDraft] = useState<Omit<CustomUser, "id"> & { password?: string }>(emptyDraft());
 
   // Authorization check: only admin and super_admin can see this page
@@ -186,7 +188,8 @@ function UsersAdmin() {
                       size="icon" 
                       className="h-8 w-8 text-destructive hover:bg-destructive/10" 
                       disabled={currentUser?.email === u.email}
-                      onClick={() => { if(confirm(`Delete user ${u.email}?`)) adminUserActions.remove(u.id); }}
+                      onClick={() => setUserToDelete(u)}
+                      title="Delete"
                     >
                       <Trash className="h-4 w-4" />
                     </Button>
@@ -204,6 +207,25 @@ function UsersAdmin() {
           </TableBody>
         </Table>
       </div>
+
+      <DeleteConfirmDialog
+        open={!!userToDelete}
+        onOpenChange={(isOpen) => !isOpen && setUserToDelete(null)}
+        title="Delete User"
+        description={
+          userToDelete ? (
+            <>
+              Remove access for user <strong className="text-foreground">{userToDelete.email}</strong>?
+            </>
+          ) : null
+        }
+        onConfirm={async () => {
+          if (userToDelete) {
+            await adminUserActions.remove(userToDelete.id);
+            setUserToDelete(null);
+          }
+        }}
+      />
     </div>
   );
 }

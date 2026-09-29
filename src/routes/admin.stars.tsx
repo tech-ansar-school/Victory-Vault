@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/table";
 import { ImageUpload } from "@/components/admin/image-upload";
 import { StudentCombobox } from "@/components/admin/student-combobox";
+import { DeleteConfirmDialog } from "@/components/admin/delete-confirm-dialog";
 
 export const Route = createFileRoute("/admin/stars")({
   component: StarsAdmin,
@@ -39,6 +40,7 @@ function StarsAdmin() {
   const stars = useStore((s) => s.stars);
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Star | null>(null);
+  const [starToDelete, setStarToDelete] = useState<Star | null>(null);
   const [draft, setDraft] = useState<Omit<Star, "id">>(empty());
 
   function startCreate() { setEditing(null); setDraft(empty()); setOpen(true); }
@@ -187,7 +189,13 @@ function StarsAdmin() {
                     <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => startEdit(s)} title="Edit">
                       <PencilSimple className="h-4 w-4" />
                     </Button>
-                    <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:text-destructive hover:bg-destructive/10" onClick={() => { if (confirm(`Delete star for ${s.studentName}?`)) starActions.remove(s.id); }} title="Delete">
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-8 w-8 text-destructive hover:text-destructive hover:bg-destructive/10"
+                      onClick={() => setStarToDelete(s)}
+                      title="Delete"
+                    >
                       <Trash className="h-4 w-4" />
                     </Button>
                   </div>
@@ -204,6 +212,25 @@ function StarsAdmin() {
           </TableBody>
         </Table>
       </div>
+
+      <DeleteConfirmDialog
+        open={!!starToDelete}
+        onOpenChange={(isOpen) => !isOpen && setStarToDelete(null)}
+        title="Delete Spotlight"
+        description={
+          starToDelete ? (
+            <>
+              Delete Star of the Month for <strong className="text-foreground">{starToDelete.studentName}</strong> ({starToDelete.month})?
+            </>
+          ) : null
+        }
+        onConfirm={async () => {
+          if (starToDelete) {
+            await starActions.remove(starToDelete.id);
+            setStarToDelete(null);
+          }
+        }}
+      />
     </div>
   );
 }

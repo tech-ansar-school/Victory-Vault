@@ -21,6 +21,7 @@ import { ImageUpload } from "@/components/admin/image-upload";
 import { StudentCombobox } from "@/components/admin/student-combobox";
 import { AwardNameCombobox } from "@/components/admin/award-name-combobox";
 import { SubcategoryCombobox } from "@/components/admin/subcategory-combobox";
+import { DeleteConfirmDialog } from "@/components/admin/delete-confirm-dialog";
 
 export const Route = createFileRoute("/admin/awards")({
   component: AwardsAdmin,
@@ -103,6 +104,7 @@ function AwardsAdmin() {
   const ITEMS_PER_PAGE = 10;
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Award | null>(null);
+  const [awardToDelete, setAwardToDelete] = useState<Award | null>(null);
   const [validationError, setValidationError] = useState<string | null>(null);
 
   const defaultAwn = awardNames[0];
@@ -272,7 +274,7 @@ function AwardsAdmin() {
             )}
 
             <div className="grid md:grid-cols-2 gap-5">
-              <ImageUpload value={draft.photoUrl} onChange={(v) => setDraft({ ...draft, photoUrl: v })} label="Recipient photo" />
+              <ImageUpload value={draft.photoUrl} onChange={(v) => setDraft({ ...draft, photoUrl: v })} label="Recipient photo" fallbackName={draft.recipientName} />
               <div className="space-y-3">
                 <div className="space-y-1.5">
                   <Label>Award Name</Label>
@@ -468,11 +470,7 @@ function AwardsAdmin() {
                           variant="ghost"
                           size="sm"
                           className="h-8 w-8 text-destructive hover:text-destructive hover:bg-destructive/10"
-                          onClick={() => {
-                            if (confirm(`Delete award for "${a.recipientName}" (${a.prize})?`)) {
-                              awardActions.remove(a.id);
-                            }
-                          }}
+                          onClick={() => setAwardToDelete(a)}
                           title="Delete"
                         >
                           <Trash className="h-4 w-4" />
@@ -518,6 +516,25 @@ function AwardsAdmin() {
           </div>
         )}
       </div>
+
+      <DeleteConfirmDialog
+        open={!!awardToDelete}
+        onOpenChange={(isOpen) => !isOpen && setAwardToDelete(null)}
+        title="Delete Award"
+        description={
+          awardToDelete ? (
+            <>
+              Delete award for <strong className="text-foreground">{awardToDelete.recipientName}</strong> ({awardToDelete.prize})?
+            </>
+          ) : null
+        }
+        onConfirm={async () => {
+          if (awardToDelete) {
+            await awardActions.remove(awardToDelete.id);
+            setAwardToDelete(null);
+          }
+        }}
+      />
     </div>
   );
 }

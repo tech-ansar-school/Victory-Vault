@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label";
 import {
   Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger,
 } from "@/components/ui/dialog";
+import { DeleteConfirmDialog } from "@/components/admin/delete-confirm-dialog";
 
 export const Route = createFileRoute("/admin/students")({
   component: StudentsAdmin,
@@ -28,6 +29,7 @@ function StudentsAdmin() {
   const [searchQuery, setSearchQuery] = useState("");
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Student | null>(null);
+  const [studentToDelete, setStudentToDelete] = useState<Student | null>(null);
   const [draft, setDraft] = useState<Omit<Student, "id">>(emptyDraft());
 
   const filtered = useMemo(() => {
@@ -143,7 +145,13 @@ function StudentsAdmin() {
                       <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => startEdit(s)} title="Edit">
                         <PencilSimple className="h-4 w-4" />
                       </Button>
-                      <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:bg-destructive/10" onClick={() => { if(confirm(`Delete ${s.name}?`)) studentActions.remove(s.id); }}>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8 text-destructive hover:bg-destructive/10"
+                        onClick={() => setStudentToDelete(s)}
+                        title="Delete"
+                      >
                         <Trash className="h-4 w-4" />
                       </Button>
                     </div>
@@ -161,6 +169,25 @@ function StudentsAdmin() {
           </TableBody>
         </Table>
       </div>
+
+      <DeleteConfirmDialog
+        open={!!studentToDelete}
+        onOpenChange={(isOpen) => !isOpen && setStudentToDelete(null)}
+        title="Delete Student"
+        description={
+          studentToDelete ? (
+            <>
+              Delete student <strong className="text-foreground">{studentToDelete.name}</strong> ({studentToDelete.division}{studentToDelete.section ? ` - ${studentToDelete.section}` : ""})?
+            </>
+          ) : null
+        }
+        onConfirm={async () => {
+          if (studentToDelete) {
+            await studentActions.remove(studentToDelete.id);
+            setStudentToDelete(null);
+          }
+        }}
+      />
     </div>
   );
 }

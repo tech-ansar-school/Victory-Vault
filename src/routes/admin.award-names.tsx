@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import {
   Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger,
 } from "@/components/ui/dialog";
+import { DeleteConfirmDialog } from "@/components/admin/delete-confirm-dialog";
 
 export const Route = createFileRoute("/admin/award-names")({
   component: AwardNamesPage,
@@ -103,6 +104,7 @@ function AwardNamesPage() {
 
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<AwardName | null>(null);
+  const [awardNameToDelete, setAwardNameToDelete] = useState<AwardName | null>(null);
   const [draft, setDraft] = useState<Omit<AwardName, "id">>(empty());
 
   // An award name is "locked" (can't change subcategories/hasSections) if it
@@ -254,11 +256,8 @@ function AwardNamesPage() {
                 <Button
                   variant="ghost"
                   size="sm"
-                  onClick={() => {
-                    if (confirm(`Delete "${c.name}"? Awards with this name will lose their association.`)) {
-                      awardNameActions.remove(c.id);
-                    }
-                  }}
+                  className="text-destructive hover:text-destructive hover:bg-destructive/10"
+                  onClick={() => setAwardNameToDelete(c)}
                 >
                   <Trash className="h-3.5 w-3.5" /> Delete
                 </Button>
@@ -270,6 +269,25 @@ function AwardNamesPage() {
           <p className="col-span-full text-center text-muted-foreground py-16">No award names yet. Create one to start.</p>
         )}
       </div>
+
+      <DeleteConfirmDialog
+        open={!!awardNameToDelete}
+        onOpenChange={(isOpen) => !isOpen && setAwardNameToDelete(null)}
+        title="Delete Award Name"
+        description={
+          awardNameToDelete ? (
+            <>
+              Delete <strong className="text-foreground">"{awardNameToDelete.name}"</strong>? Awards under this category will lose their tag.
+            </>
+          ) : null
+        }
+        onConfirm={async () => {
+          if (awardNameToDelete) {
+            await awardNameActions.remove(awardNameToDelete.id);
+            setAwardNameToDelete(null);
+          }
+        }}
+      />
     </div>
   );
 }
