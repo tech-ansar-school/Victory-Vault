@@ -100,6 +100,47 @@ let state: State = initialState;
 const listeners = new Set<() => void>();
 const isBrowser = typeof window !== "undefined";
 
+// Initialize Supabase Auth Session listener
+if (isBrowser) {
+  supabase.auth.getSession().then(({ data: { session } }) => {
+    if (session?.user) {
+      const u = session.user;
+      const role = u.user_metadata?.role || u.app_metadata?.role || "admin";
+      const adminPermissionOnly = !!(
+        u.user_metadata?.admin_permission_only || u.app_metadata?.admin_permission_only
+      );
+      state = {
+        ...state,
+        user: { id: u.id, email: u.email || "", role, adminPermissionOnly },
+      };
+      emit();
+      fetchAll(true); // Re-fetch authenticated datasets
+    }
+  });
+
+  supabase.auth.onAuthStateChange((_event, session) => {
+    if (session?.user) {
+      const u = session.user;
+      const role = u.user_metadata?.role || u.app_metadata?.role || "admin";
+      const adminPermissionOnly = !!(
+        u.user_metadata?.admin_permission_only || u.app_metadata?.admin_permission_only
+      );
+      state = {
+        ...state,
+        user: { id: u.id, email: u.email || "", role, adminPermissionOnly },
+      };
+      emit();
+      fetchAll(true);
+    } else {
+      state = {
+        ...state,
+        user: null,
+      };
+      emit();
+    }
+  });
+}
+
 function parseMonthText(monthStr: string) {
   try {
     const parts = (monthStr || "").trim().split(/\s+/);
@@ -563,36 +604,76 @@ export const paperActions = {
 };
 
 export const adminUserActions = {
-  create: async (input: Omit<CustomUser, "id">) => {
-    const { data } = await supabase.from('admin_users').insert({
-      email: input.email,
+  create: async (input: Omit<CustomUser, "id"> & { password?: string }) => {
+    // 1. Create account via Supabase Auth with bcrypt hashing
+    const { data: authData, error: authError } = await supabase.auth.signUp({
+      email: input.email.trim(),
       password: input.password || "password123",
-      role: input.role,
-      admin_permission_only: input.adminPermissionOnly,
-    }).select().single();
-    if (data) {
-      const u = mapUser(data);
-      state = { ...state, adminUsers: [...state.adminUsers, u].sort((a, b) => a.email.localeCompare(b.email)) };
-      emit();
-      syncCache();
-      logAction("create", "user", `Created User: ${u.email} (Role: ${u.role}, AdminPermissionOnly: ${u.adminPermissionOnly})`);
-      return u;
+      options: {
+        data: {
+          role: input.role,
+          admin_permission_only: input.adminPermissionOnly ?? false,
+        },
+      },
+    });
+
+    if (authError) {
+      console.warn("Supabase auth signUp notice:", authError);
     }
+
+    const userId = authData?.user?.id || (typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : `usr_${Date.now()}`);
+
+    // 2. Sync to public.admin_users without plaintext password column
+    const { data, error } = await supabase
+      .from('admin_users')
+      .upsert({
+        id: userId,
+        email: input.email.trim(),
+        role: input.role,
+        admin_permission_only: input.adminPermissionOnly ?? false,
+      })
+      .select()
+      .single();
+
+    if (error) console.error("Error syncing admin_users:", error);
+
+    const u: CustomUser = data ? mapUser(data) : {
+      id: userId,
+      email: input.email.trim(),
+      role: input.role,
+      adminPermissionOnly: input.adminPermissionOnly,
+    };
+
+    state = {
+      ...state,
+      adminUsers: [...state.adminUsers.filter((x) => x.id !== u.id), u].sort((a, b) =>
+        a.email.localeCompare(b.email)
+      ),
+    };
+    emit();
+    syncCache();
+    logAction("create", "user", `Created User: ${u.email} (Role: ${u.role})`);
+    return u;
   },
-  update: async (id: string, patch: Partial<Omit<CustomUser, "id">>) => {
+  update: async (id: string, patch: Partial<Omit<CustomUser, "id"> & { password?: string }>) => {
     const payload: any = {};
-    if (patch.email !== undefined) payload.email = patch.email;
-    if (patch.password !== undefined) payload.password = patch.password;
+    if (patch.email !== undefined) payload.email = patch.email.trim();
     if (patch.role !== undefined) payload.role = patch.role;
     if (patch.adminPermissionOnly !== undefined) payload.admin_permission_only = patch.adminPermissionOnly;
 
     const { data } = await supabase.from('admin_users').update(payload).eq('id', id).select().single();
+
+    // If updating current logged in user's password, use Supabase Auth
+    if (patch.password && state.user?.id === id) {
+      await supabase.auth.updateUser({ password: patch.password });
+    }
+
     if (data) {
       const u = mapUser(data);
       state = { ...state, adminUsers: state.adminUsers.map(usr => usr.id === id ? u : usr) };
       emit();
       syncCache();
-      logAction("update", "user", `Updated User: ${u.email} (Role: ${u.role}, AdminPermissionOnly: ${u.adminPermissionOnly})`);
+      logAction("update", "user", `Updated User: ${u.email} (Role: ${u.role})`);
     }
   },
   remove: async (id: string) => {

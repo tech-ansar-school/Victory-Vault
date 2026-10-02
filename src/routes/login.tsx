@@ -6,9 +6,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 export const Route = createFileRoute("/login")({
-  beforeLoad: () => {
-    const customUser = localStorage.getItem("customAdminUser");
-    if (customUser) {
+  beforeLoad: async () => {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (session) {
       throw redirect({
         to: "/admin",
       });
@@ -27,20 +27,22 @@ function LoginScreen() {
     e.preventDefault();
     setLoading(true);
     setError("");
-    
-    const { data, error } = await supabase
-      .from('admin_users')
-      .select('*')
-      .eq('email', email)
-      .eq('password', password)
-      .single();
 
-    if (error || !data) {
-      setError("Invalid email or password");
+    try {
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: email.trim(),
+        password,
+      });
+
+      if (error || !data.user) {
+        setError(error?.message || "Invalid email or password");
+        setLoading(false);
+      } else {
+        window.location.href = "/admin";
+      }
+    } catch (err: any) {
+      setError(err?.message || "An unexpected error occurred during sign in.");
       setLoading(false);
-    } else {
-      localStorage.setItem("customAdminUser", JSON.stringify(data));
-      window.location.href = "/admin"; 
     }
   };
 

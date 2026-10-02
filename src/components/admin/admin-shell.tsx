@@ -14,6 +14,7 @@ import {
   X,
 } from "@phosphor-icons/react";
 import { useStore } from "@/lib/store";
+import { supabase } from "@/lib/supabase";
 
 type NavItem = {
   to:
@@ -62,8 +63,9 @@ export function AdminShell() {
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
     localStorage.removeItem("customAdminUser");
+    await supabase.auth.signOut();
     window.location.href = "/login";
   };
 

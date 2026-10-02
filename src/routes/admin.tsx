@@ -1,10 +1,11 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { AdminShell } from "@/components/admin/admin-shell";
+import { supabase } from "@/lib/supabase";
 
 export const Route = createFileRoute("/admin")({
-  beforeLoad: () => {
-    const customUser = localStorage.getItem("customAdminUser");
-    if (!customUser) {
+  beforeLoad: async () => {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) {
       throw redirect({
         to: "/login",
       });
