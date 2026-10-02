@@ -33,23 +33,27 @@ function StarOfMonthPage() {
 
   const months = useMemo(() => {
     const set = new Set<string>();
-    stars.forEach((s) => set.add(s.month));
-    return Array.from(set).sort((a, b) => b.localeCompare(a));
+    for (let i = 0; i < stars.length; i++) {
+      if (stars[i].month) set.add(stars[i].month);
+    }
+    return Array.from(set).sort((a, b) => {
+      const timeA = new Date(Date.parse(`${a} 1`)).getTime() || 0;
+      const timeB = new Date(Date.parse(`${b} 1`)).getTime() || 0;
+      return timeB - timeA;
+    });
   }, [stars]);
 
   const filteredStars = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
     return stars.filter((s) => {
-      const matchesDiv = division === "All" || s.division === division;
-      const matchesMonth = selectedMonth === "All" || s.month === selectedMonth;
-
-      const q = searchQuery.toLowerCase();
-      const matchesSearch =
-        !q ||
+      if (division !== "All" && s.division !== division) return false;
+      if (selectedMonth !== "All" && s.month !== selectedMonth) return false;
+      if (!q) return true;
+      return (
         s.studentName.toLowerCase().includes(q) ||
         s.month.toLowerCase().includes(q) ||
-        s.division.toLowerCase().includes(q);
-
-      return matchesDiv && matchesMonth && matchesSearch;
+        s.division.toLowerCase().includes(q)
+      );
     });
   }, [stars, division, selectedMonth, searchQuery]);
 
