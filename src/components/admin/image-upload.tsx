@@ -50,27 +50,17 @@ export function ImageUpload({
     const f = e.target.files?.[0];
     if (!f) return;
 
-    // Check raw file size
-    const rawSizeMB = f.size / (1024 * 1024);
-    if (rawSizeMB > 25) {
-      setErrorModal({
-        open: true,
-        title: "File Size Too Large",
-        message: `The selected image is ${rawSizeMB.toFixed(1)}MB, which exceeds the limit. Please reduce the MP / image resolution and try uploading again.`,
-      });
-      if (inputRef.current) inputRef.current.value = "";
-      return;
-    }
-
     setBusy(true);
-    setBusyMessage("Optimizing image resolution...");
+    setBusyMessage("Auto-compressing image...");
 
     let compressedBlob: Blob = f;
     let fallbackBase64 = "";
 
     try {
-      // Step 1: Compress and downsample high-MP photos to web-friendly 1200px
-      const { blob } = await compressImage(f, 1200, 0.85);
+      // Step 1: Automatically compress image client-side while maintaining high resolution (up to 2048px)
+      const { blob } = await compressImage(f, 2048, 0.85, (progress) => {
+        setBusyMessage(`Compressing image (${progress}%)...`);
+      });
       compressedBlob = blob;
 
       // Prepare fallback data url in case cloud storage fails
@@ -94,19 +84,21 @@ export function ImageUpload({
       // Step 3: Get public URL
       const url = await getDownloadURL(storageRef);
       onChange(url);
-      toast.success("Image uploaded successfully");
+
+      const origMB = (f.size / (1024 * 1024)).toFixed(1);
+      const compKB = Math.round(compressedBlob.size / 1024);
+      if (f.size > compressedBlob.size && f.size > 1024 * 1024) {
+        toast.success(`Image auto-compressed (${origMB}MB → ${compKB}KB) & uploaded!`);
+      } else {
+        toast.success("Image uploaded successfully");
+      }
     } catch (err: any) {
       console.error("Image upload failed:", err);
-
-      const errorMessage =
-        rawSizeMB > 5
-          ? `The image resolution / MP size is too high (${rawSizeMB.toFixed(1)}MB). Please reduce the MP / resolution and come back, or use the optimized local version.`
-          : "Could not upload image to cloud storage due to storage constraints or network limits. Please reduce the MP/file size, or apply the optimized local copy.";
 
       setErrorModal({
         open: true,
         title: "Image Upload Alert",
-        message: errorMessage,
+        message: "Could not upload image to cloud storage due to network or storage limits. You can apply the optimized local copy or try again.",
         fallbackDataUrl: fallbackBase64 || undefined,
       });
     } finally {
@@ -148,7 +140,7 @@ export function ImageUpload({
         ) : (
           <div className="text-center px-4">
             <UploadSimple className="h-6 w-6 mx-auto mb-2 text-muted-foreground" />
-            <p className="text-xs text-muted-foreground">PNG, JPG. Auto-optimized for web.</p>
+            <p className="text-xs text-muted-foreground">PNG, JPG. Auto-compressed & optimized.</p>
           </div>
         )}
       </div>

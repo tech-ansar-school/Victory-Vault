@@ -75,18 +75,37 @@ function AwardsPage() {
   );
   const hasSubcategories = (selectedAwardName?.subcategories ?? []).length > 0;
 
-  // Sort award tabs by recency
+  // Pre-index award counts and award names for O(1) lookups
+  const awardCounts = useMemo(() => {
+    const map = new Map<string, number>();
+    for (let i = 0; i < awards.length; i++) {
+      const id = awards[i].awardNameId;
+      map.set(id, (map.get(id) || 0) + 1);
+    }
+    return map;
+  }, [awards]);
+
+  const awardNameMap = useMemo(() => {
+    const map = new Map<string, (typeof awardNames)[0]>();
+    for (let i = 0; i < awardNames.length; i++) {
+      map.set(awardNames[i].id, awardNames[i]);
+    }
+    return map;
+  }, [awardNames]);
+
+  // Sort award tabs by recency in O(N) instead of O(N * M * log M)
   const sortedAwardNames = useMemo(() => {
     const latestDate = new Map<string, number>();
-    awards.forEach((a) => {
+    for (let i = 0; i < awards.length; i++) {
+      const a = awards[i];
       const ts = new Date(a.date).getTime();
       const current = latestDate.get(a.awardNameId) || 0;
       if (ts > current) latestDate.set(a.awardNameId, ts);
-    });
+    }
 
     return [...awardNames].sort((a, b) => {
-      const countA = awards.filter((x) => x.awardNameId === a.id).length;
-      const countB = awards.filter((x) => x.awardNameId === b.id).length;
+      const countA = awardCounts.get(a.id) || 0;
+      const countB = awardCounts.get(b.id) || 0;
       if (countA > 0 && countB === 0) return -1;
       if (countB > 0 && countA === 0) return 1;
       const dateA = latestDate.get(a.id) || 0;
@@ -94,34 +113,30 @@ function AwardsPage() {
       if (dateA !== dateB) return dateB - dateA;
       return a.name.localeCompare(b.name);
     });
-  }, [awardNames, awards]);
+  }, [awardNames, awards, awardCounts]);
 
-  // Combined Filters
+  // High-performance filter with early returns for 1,000+ items
   const filteredAwards = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
     return awards
       .filter((w) => {
-        const matchesAwn = awardNameId === "All" || w.awardNameId === awardNameId;
-        const matchesDiv = division === "All" || w.division === division;
-        const matchesSub = subcategoryFilter === "All" || (w.subcategory && w.subcategory === subcategoryFilter);
+        if (awardNameId !== "All" && w.awardNameId !== awardNameId) return false;
+        if (division !== "All" && w.division !== division) return false;
+        if (subcategoryFilter !== "All" && w.subcategory !== subcategoryFilter) return false;
 
-        const grade = getPrizeGrade(w.prize);
-        const matchesTier =
-          prizeTier === "All" ||
-          (prizeTier === "gold" && grade === "gold") ||
-          (prizeTier === "silver" && grade === "silver") ||
-          (prizeTier === "bronze" && grade === "bronze") ||
-          (prizeTier === "special" && grade === "special");
+        if (prizeTier !== "All") {
+          const grade = getPrizeGrade(w.prize);
+          if (prizeTier !== grade) return false;
+        }
 
-        const q = searchQuery.toLowerCase();
-        const matchesSearch =
-          !q ||
+        if (!q) return true;
+        return (
           w.recipientName.toLowerCase().includes(q) ||
           w.prize.toLowerCase().includes(q) ||
           w.division.toLowerCase().includes(q) ||
-          (w.subcategory || "").toLowerCase().includes(q) ||
-          (w.sectionLabel || "").toLowerCase().includes(q);
-
-        return matchesAwn && matchesDiv && matchesSub && matchesTier && matchesSearch;
+          (w.subcategory && w.subcategory.toLowerCase().includes(q)) ||
+          (w.sectionLabel && w.sectionLabel.toLowerCase().includes(q))
+        );
       })
       .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
   }, [awards, awardNameId, division, subcategoryFilter, prizeTier, searchQuery]);
@@ -212,7 +227,7 @@ function AwardsPage() {
               All Awards ({awards.length})
             </button>
             {sortedAwardNames.map((awn) => {
-              const count = awards.filter((a) => a.awardNameId === awn.id).length;
+              const count = awardCounts.get(awn.id) || 0;
               return (
                 <button
                   key={awn.id}
@@ -339,7 +354,7 @@ function AwardsPage() {
               /* Grid View: 2 columns per row on mobile (grid-cols-2) */
               <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6">
                 {paginatedAwards.map((w) => {
-                  const awn = awardNames.find((c) => c.id === w.awardNameId);
+                  const awn = awardNameMap.get(w.awardNameId);
                   const grade = getPrizeGrade(w.prize);
                   const badgeStyle = getPrizeBadgeStyle(grade);
                   const classAndSection = formatClassAndSection(w.division, w.section);
@@ -399,7 +414,7 @@ function AwardsPage() {
               <div className="bg-card border border-primary/25 dark:border-primary/40 rounded-[14px] overflow-hidden shadow-xs">
                 <div className="divide-y divide-slate-200 dark:divide-slate-800">
                   {paginatedAwards.map((w) => {
-                    const awn = awardNames.find((c) => c.id === w.awardNameId);
+                    const awn = awardNameMap.get(w.awardNameId);
                     const grade = getPrizeGrade(w.prize);
                     const badgeStyle = getPrizeBadgeStyle(grade);
                     const classAndSection = formatClassAndSection(w.division, w.section);

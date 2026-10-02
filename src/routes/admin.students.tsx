@@ -78,11 +78,11 @@ function StudentsAdmin() {
   }
 
   return (
-    <div className="px-8 py-10 max-w-5xl">
-      <div className="flex items-end justify-between mb-8 gap-4 flex-wrap">
+    <div className="px-3.5 sm:px-6 lg:px-8 py-5 sm:py-8 lg:py-10 max-w-5xl w-full mx-auto">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-6 sm:mb-8 gap-4">
         <div>
-          <h1 className="font-display text-4xl">Students</h1>
-          <p className="mt-2 text-muted-foreground">Manage centralized student directory and view aggregate awards.</p>
+          <h1 className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold">Students</h1>
+          <p className="mt-1 sm:mt-2 text-xs sm:text-sm text-muted-foreground">Manage centralized student directory and view aggregate awards.</p>
         </div>
         
         <Dialog open={open} onOpenChange={setOpen}>

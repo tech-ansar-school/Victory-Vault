@@ -42,9 +42,9 @@ function AdminOverview() {
   }
 
   return (
-    <div className="px-8 py-10 max-w-6xl">
-      <h1 className="font-display text-4xl">Dashboard</h1>
-      <p className="mt-2 text-muted-foreground max-w-2xl">Welcome to the admin console. Your changes are live and synced securely to Supabase.</p>
+    <div className="px-3.5 sm:px-6 lg:px-8 py-5 sm:py-8 lg:py-10 max-w-6xl w-full mx-auto">
+      <h1 className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold">Dashboard</h1>
+      <p className="mt-1 sm:mt-2 text-xs sm:text-sm text-muted-foreground max-w-2xl">Welcome to the admin console. Your changes are live and synced securely to Supabase.</p>
 
       <div className="mt-8 grid grid-cols-2 lg:grid-cols-4 gap-4">
         <Stat label="Award Names" value={awardNames.length} />

@@ -55,16 +55,30 @@ function getCacheAge(): number {
   } catch { return Infinity; }
 }
 
-// Boot state: try to load from cache immediately so the first render is instant
+// Boot state: load from cache immediately so the first render is instant (0ms)
 function buildInitialState(): State {
-  const base: State = { awardNames: [], students: [], awards: [], stars: [], papers: [], user: null, adminUsers: [], actionLogs: [], loading: true };
+  const base: State = {
+    awardNames: [],
+    students: [],
+    awards: [],
+    stars: [],
+    papers: [],
+    user: null,
+    adminUsers: [],
+    actionLogs: [],
+    loading: true,
+  };
   if (typeof window === "undefined") return base;
   try {
     const userRaw = localStorage.getItem("customAdminUser");
     if (userRaw) base.user = JSON.parse(userRaw);
-  } catch { }
+  } catch {}
   const cached = readCache();
   if (cached) {
+    const hasData =
+      ((cached as any).awards?.length ?? 0) > 0 ||
+      ((cached as any).awardNames?.length ?? 0) > 0 ||
+      ((cached as any).stars?.length ?? 0) > 0;
     return {
       ...base,
       awardNames: (cached as any).awardNames ?? [],
@@ -74,8 +88,8 @@ function buildInitialState(): State {
       papers: (cached as any).papers ?? [],
       adminUsers: (cached as any).adminUsers ?? [],
       actionLogs: (cached as any).actionLogs ?? [],
-      // If cache is fresh, skip the loading skeleton entirely
-      loading: getCacheAge() > CACHE_TTL_MS,
+      // If we have cached data, display it immediately with zero skeleton delay!
+      loading: !hasData,
     };
   }
   return base;
@@ -168,39 +182,58 @@ async function safeFetch(promise: any, fallback?: () => any) {
 }
 
 let fetching = false;
-async function fetchAll() {
+let lastFetchTime = 0;
+const REVALIDATE_INTERVAL_MS = 60 * 1000; // 1-minute background revalidation throttle
+
+async function fetchAll(force = false) {
   if (fetching || !isBrowser) return;
+  const now = Date.now();
+  if (!force && now - lastFetchTime < REVALIDATE_INTERVAL_MS) {
+    return;
+  }
   fetching = true;
 
-  // If no cache exists at all, show skeleton while we load
-  const hasCache = readCache() !== null;
-  if (!hasCache) {
+  // Only show skeleton if we have no cached data at all
+  const hasData = state.awards.length > 0 || state.stars.length > 0 || state.awardNames.length > 0;
+  if (!hasData) {
     state = { ...state, loading: true };
     emit();
   }
 
   try {
-    const [awnsData, stusData, awdsData, strsData, pprsData, adminUsersData, actionLogsData] = await Promise.all([
+    const isAuth = !!state.user;
+
+    const queries: Promise<any>[] = [
       safeFetch(supabase.from("award_names").select("*").order("name")),
       safeFetch(supabase.from("students").select("*").order("name")),
       safeFetch(supabase.from("awards").select("*").order("created_at", { ascending: false }), () => supabase.from("awards").select("*")),
       safeFetch(supabase.from("stars_of_month").select("*").order("created_at", { ascending: false }), () => supabase.from("stars_of_month").select("*")),
       safeFetch(supabase.from("research_papers").select("*").order("created_at", { ascending: false }), () => supabase.from("research_papers").select("*")),
-      safeFetch(supabase.from("admin_users").select("*").order("email")),
-      safeFetch(supabase.from("action_logs").select("*").order("created_at", { ascending: false }), () => supabase.from("action_logs").select("*")),
-    ]);
+    ];
+
+    if (isAuth) {
+      queries.push(
+        safeFetch(supabase.from("admin_users").select("*").order("email")),
+        safeFetch(supabase.from("action_logs").select("*").order("created_at", { ascending: false }), () => supabase.from("action_logs").select("*")),
+      );
+    }
+
+    const results = await Promise.all(queries);
+    const [awnsData, stusData, awdsData, strsData, pprsData] = results;
+    const adminUsersData = isAuth ? results[5] : [];
+    const actionLogsData = isAuth ? results[6] : [];
 
     const fresh = {
-      awardNames: awnsData.map(mapAwn),
-      students: stusData.map(mapStu),
-      awards: awdsData.map(mapAwd),
-      stars: strsData.map(mapStr),
-      papers: pprsData.map(mapPpr),
-      adminUsers: adminUsersData.map(mapUser),
-      actionLogs: actionLogsData.map(mapLog),
+      awardNames: (awnsData || []).map(mapAwn),
+      students: (stusData || []).map(mapStu),
+      awards: (awdsData || []).map(mapAwd),
+      stars: (strsData || []).map(mapStr),
+      papers: (pprsData || []).map(mapPpr),
+      adminUsers: isAuth ? (adminUsersData || []).map(mapUser) : state.adminUsers,
+      actionLogs: isAuth ? (actionLogsData || []).map(mapLog) : state.actionLogs,
     };
 
-    // Persist to localStorage for next visit
+    lastFetchTime = Date.now();
     writeCache(fresh);
 
     state = { ...state, ...fresh, loading: false };

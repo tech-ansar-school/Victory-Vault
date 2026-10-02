@@ -190,12 +190,12 @@ function AwardNamesPage() {
   }
 
   return (
-    <div className="px-8 py-10 max-w-6xl mx-auto space-y-6">
+    <div className="px-3.5 sm:px-6 lg:px-8 py-5 sm:py-8 lg:py-10 max-w-6xl w-full mx-auto space-y-6">
       {/* Header */}
-      <div className="flex items-end justify-between gap-4 flex-wrap">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-4xl">Award Names</h1>
-          <p className="mt-2 text-muted-foreground">
+          <h1 className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold">Award Names</h1>
+          <p className="mt-1 sm:mt-2 text-xs sm:text-sm text-muted-foreground">
             Manage the master list of Award Names (e.g., Arts Fest 2026, Sports Day).
           </p>
         </div>

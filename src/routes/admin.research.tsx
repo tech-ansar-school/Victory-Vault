@@ -167,12 +167,12 @@ function ResearchAdmin() {
   };
 
   return (
-    <div className="px-8 py-10 max-w-6xl">
+    <div className="px-3.5 sm:px-6 lg:px-8 py-5 sm:py-8 lg:py-10 max-w-6xl w-full mx-auto">
       {/* Header */}
-      <div className="flex items-end justify-between mb-6 gap-4 flex-wrap">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-6 gap-4">
         <div>
-          <h1 className="font-display text-4xl">Research</h1>
-          <p className="mt-2 text-muted-foreground">
+          <h1 className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold">Research</h1>
+          <p className="mt-1 sm:mt-2 text-xs sm:text-sm text-muted-foreground">
             Manage faculty research papers, reviews, and publication approvals.
           </p>
         </div>
@@ -443,7 +443,7 @@ function ResearchAdmin() {
                     </TableCell>
                     <TableCell className="text-right">
                       <div className="flex items-center justify-end gap-1">
-                        {p.status !== "approved" && (
+                        {p.status === "pending" && (
                           <Button
                             variant="ghost"
                             size="icon"
@@ -550,7 +550,7 @@ function ResearchAdmin() {
                 </a>
               )}
               <div className="flex items-center gap-2">
-                {previewPaper.status !== "approved" && (
+                {previewPaper.status === "pending" && (
                   <Button
                     className="bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold text-xs"
                     onClick={async () => {
