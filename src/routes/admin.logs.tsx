@@ -31,7 +31,8 @@ function LogsAdmin() {
   const [searchQuery, setSearchQuery] = useState("");
 
   // Authorization check: only admin and super_admin can see logs
-  const isAuthorized = currentUser && (currentUser.role === "admin" || currentUser.role === "super_admin");
+  const isAuthorized =
+    currentUser && (currentUser.role === "admin" || currentUser.role === "super_admin");
 
   const filtered = useMemo(() => {
     const q = searchQuery.toLowerCase();
@@ -41,7 +42,7 @@ function LogsAdmin() {
         l.actorEmail.toLowerCase().includes(q) ||
         l.actionType.toLowerCase().includes(q) ||
         l.entityType.toLowerCase().includes(q) ||
-        l.details.toLowerCase().includes(q)
+        l.details.toLowerCase().includes(q),
     );
   }, [logs, searchQuery]);
 
@@ -69,7 +70,10 @@ function LogsAdmin() {
       <div className="px-8 py-16 text-center max-w-md mx-auto">
         <ShieldCheck className="h-16 w-16 text-destructive mx-auto mb-4" />
         <h2 className="font-display text-2xl font-bold text-foreground">Access Denied</h2>
-        <p className="mt-2 text-muted-foreground">You do not have permission to view action logs. Please contact your administrator if you require access.</p>
+        <p className="mt-2 text-muted-foreground">
+          You do not have permission to view action logs. Please contact your administrator if you
+          require access.
+        </p>
       </div>
     );
   }
@@ -81,14 +85,16 @@ function LogsAdmin() {
           <ClockCounterClockwise className="h-8 w-8 text-muted-foreground" />
           Audit Logs
         </h1>
-        <p className="mt-2 text-muted-foreground">Track console changes, insertions, and deletions to monitor database operations.</p>
+        <p className="mt-2 text-muted-foreground">
+          Track console changes, insertions, and deletions to monitor database operations.
+        </p>
       </div>
 
       <div className="relative max-w-sm w-full">
         <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-        <Input 
-          type="search" 
-          placeholder="Search logs by user, action, details..." 
+        <Input
+          type="search"
+          placeholder="Search logs by user, action, details..."
           value={searchQuery}
           onChange={handleSearchChange}
           className="pl-9"
@@ -109,13 +115,21 @@ function LogsAdmin() {
           <TableBody>
             {paginatedLogs.map((l) => (
               <TableRow key={l.id} className="hover:bg-secondary/20">
-                <TableCell className="font-medium whitespace-nowrap text-xs sm:text-sm">{l.actorEmail}</TableCell>
+                <TableCell className="font-medium whitespace-nowrap text-xs sm:text-sm">
+                  {l.actorEmail}
+                </TableCell>
                 <TableCell>
-                  <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider ${
-                    l.actionType === "create" ? "bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300" :
-                    l.actionType === "update" ? "bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300" :
-                    l.actionType === "delete" ? "bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300" : "bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-200"
-                  }`}>
+                  <span
+                    className={`text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider ${
+                      l.actionType === "create"
+                        ? "bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300"
+                        : l.actionType === "update"
+                          ? "bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300"
+                          : l.actionType === "delete"
+                            ? "bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300"
+                            : "bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-200"
+                    }`}
+                  >
                     {l.actionType}
                   </span>
                 </TableCell>
@@ -131,7 +145,10 @@ function LogsAdmin() {
                 <TableCell className="text-xs text-muted-foreground whitespace-nowrap">
                   <div className="flex items-center gap-1.5">
                     <CalendarBlank className="h-3 w-3" />
-                    {new Date(l.createdAt).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}
+                    {new Date(l.createdAt).toLocaleString("en-GB", {
+                      dateStyle: "medium",
+                      timeStyle: "short",
+                    })}
                   </div>
                 </TableCell>
               </TableRow>

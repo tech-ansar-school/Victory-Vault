@@ -1,19 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import {
-  Trophy,
-  MagnifyingGlass,
-  SquaresFour,
-  Rows,
-  Tag,
-  X,
-} from "@phosphor-icons/react";
-import {
-  useStore,
-  DIVISIONS,
-  type Division,
-  useIsLoading,
-} from "@/lib/store";
+import { Trophy, MagnifyingGlass, SquaresFour, Rows, Tag, X } from "@phosphor-icons/react";
+import { useStore, DIVISIONS, type Division, useIsLoading } from "@/lib/store";
 import { CardSkeletonGrid } from "@/components/ui/skeleton";
 import { SmartImage } from "@/components/ui/smart-image";
 import { Button } from "@/components/ui/button";
@@ -32,7 +20,8 @@ export const Route = createFileRoute("/awards")({
 
 function getPrizeGrade(prize: string) {
   const p = prize.toLowerCase();
-  if (p.includes("1st") || p.includes("gold") || p.includes("champion") || p.includes("winner")) return "gold";
+  if (p.includes("1st") || p.includes("gold") || p.includes("champion") || p.includes("winner"))
+    return "gold";
   if (p.includes("2nd") || p.includes("silver") || p.includes("runner")) return "silver";
   if (p.includes("3rd") || p.includes("bronze")) return "bronze";
   return "special";
@@ -206,7 +195,8 @@ function AwardsPage() {
               Student Awards & Honors
             </h1>
             <p className="mt-1.5 text-xs sm:text-base text-muted-foreground leading-relaxed">
-              Browse award honors, category competitions, and student achievements across every division.
+              Browse award honors, category competitions, and student achievements across every
+              division.
             </p>
           </div>
         </div>
@@ -216,13 +206,17 @@ function AwardsPage() {
         {/* Interactive Filter Toolbar */}
         <div className="space-y-4 mb-6">
           {/* Program Category Tabs */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 snap-x snap-mandatory" style={{ scrollbarWidth: "none" }}>
+          <div
+            className="flex items-center gap-2 overflow-x-auto pb-1 snap-x snap-mandatory"
+            style={{ scrollbarWidth: "none" }}
+          >
             <button
               onClick={() => handleAwardNameChange("All")}
-              className={`shrink-0 snap-start px-4 sm:px-5 py-2 rounded-xl sm:rounded-2xl text-xs sm:text-sm font-bold transition-all border ${awardNameId === "All"
-                ? "bg-primary text-primary-foreground border-primary shadow-md scale-105"
-                : "bg-card border-border/70 text-muted-foreground hover:text-foreground hover:bg-secondary/60"
-                }`}
+              className={`shrink-0 snap-start px-4 sm:px-5 py-2 rounded-xl sm:rounded-2xl text-xs sm:text-sm font-bold transition-all border ${
+                awardNameId === "All"
+                  ? "bg-primary text-primary-foreground border-primary shadow-md scale-105"
+                  : "bg-card border-border/70 text-muted-foreground hover:text-foreground hover:bg-secondary/60"
+              }`}
             >
               All Awards ({awards.length})
             </button>
@@ -232,10 +226,11 @@ function AwardsPage() {
                 <button
                   key={awn.id}
                   onClick={() => handleAwardNameChange(awn.id)}
-                  className={`shrink-0 snap-start px-4 sm:px-5 py-2 rounded-xl sm:rounded-2xl text-xs sm:text-sm font-bold transition-all border ${awardNameId === awn.id
-                    ? "bg-primary text-primary-foreground border-primary shadow-md scale-105"
-                    : "bg-card border-border/70 text-muted-foreground hover:text-foreground hover:bg-secondary/60"
-                    }`}
+                  className={`shrink-0 snap-start px-4 sm:px-5 py-2 rounded-xl sm:rounded-2xl text-xs sm:text-sm font-bold transition-all border ${
+                    awardNameId === awn.id
+                      ? "bg-primary text-primary-foreground border-primary shadow-md scale-105"
+                      : "bg-card border-border/70 text-muted-foreground hover:text-foreground hover:bg-secondary/60"
+                  }`}
                 >
                   {awn.name} ({count})
                 </button>
@@ -245,16 +240,20 @@ function AwardsPage() {
 
           {/* Subcategory Pills Bar (if applicable) */}
           {hasSubcategories && (
-            <div className="flex items-center gap-2 overflow-x-auto pb-1 pl-1" style={{ scrollbarWidth: "none" }}>
+            <div
+              className="flex items-center gap-2 overflow-x-auto pb-1 pl-1"
+              style={{ scrollbarWidth: "none" }}
+            >
               <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-muted-foreground shrink-0 mr-1 flex items-center gap-1">
                 <Tag className="h-3 w-3" /> Sub-Category:
               </span>
               <button
                 onClick={() => handleSubcategoryChange("All")}
-                className={`shrink-0 px-3 py-1 rounded-full text-[11px] sm:text-xs font-semibold border transition-colors ${subcategoryFilter === "All"
-                  ? "bg-accent text-accent-foreground border-accent"
-                  : "bg-card border-border/70 text-muted-foreground hover:bg-secondary"
-                  }`}
+                className={`shrink-0 px-3 py-1 rounded-full text-[11px] sm:text-xs font-semibold border transition-colors ${
+                  subcategoryFilter === "All"
+                    ? "bg-accent text-accent-foreground border-accent"
+                    : "bg-card border-border/70 text-muted-foreground hover:bg-secondary"
+                }`}
               >
                 All {selectedAwardName?.name}
               </button>
@@ -262,10 +261,11 @@ function AwardsPage() {
                 <button
                   key={sub}
                   onClick={() => handleSubcategoryChange(sub)}
-                  className={`shrink-0 px-3 py-1 rounded-full text-[11px] sm:text-xs font-semibold border transition-colors ${subcategoryFilter === sub
-                    ? "bg-accent text-accent-foreground border-accent"
-                    : "bg-card border-border/70 text-muted-foreground hover:bg-secondary"
-                    }`}
+                  className={`shrink-0 px-3 py-1 rounded-full text-[11px] sm:text-xs font-semibold border transition-colors ${
+                    subcategoryFilter === sub
+                      ? "bg-accent text-accent-foreground border-accent"
+                      : "bg-card border-border/70 text-muted-foreground hover:bg-secondary"
+                  }`}
                 >
                   {sub}
                 </button>
@@ -295,7 +295,9 @@ function AwardsPage() {
             >
               <option value="All">All Divisions</option>
               {DIVISIONS.map((d) => (
-                <option key={d} value={d}>{d}</option>
+                <option key={d} value={d}>
+                  {d}
+                </option>
               ))}
             </select>
 
@@ -331,7 +333,12 @@ function AwardsPage() {
             </div>
 
             {activeFiltersCount > 0 && (
-              <Button variant="ghost" size="sm" onClick={resetFilters} className="text-xs text-muted-foreground hover:text-foreground px-2">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={resetFilters}
+                className="text-xs text-muted-foreground hover:text-foreground px-2"
+              >
                 <X className="h-3.5 w-3.5" />
               </Button>
             )}
@@ -341,7 +348,8 @@ function AwardsPage() {
         {/* Results Counter */}
         <div className="flex items-center justify-between mb-4">
           <p className="text-xs sm:text-sm font-semibold text-muted-foreground">
-            Showing <span className="text-foreground font-bold">{filteredAwards.length}</span> {filteredAwards.length === 1 ? "award" : "awards"}
+            Showing <span className="text-foreground font-bold">{filteredAwards.length}</span>{" "}
+            {filteredAwards.length === 1 ? "award" : "awards"}
           </p>
         </div>
 
@@ -367,7 +375,9 @@ function AwardsPage() {
                       {/* Upper Portion: Position & Competition Name (with Category) in a Flex Column */}
                       <div className="px-3 py-2.5 sm:px-3.5 sm:py-3 flex flex-col gap-1.5 border-b border-primary/15 dark:border-primary/30 bg-card shrink-0">
                         <div className="flex items-center justify-between gap-2">
-                          <span className={`text-[9px] sm:text-[10px] px-2.5 py-0.5 rounded-full ${badgeStyle} tracking-wide font-extrabold shrink-0`}>
+                          <span
+                            className={`text-[9px] sm:text-[10px] px-2.5 py-0.5 rounded-full ${badgeStyle} tracking-wide font-extrabold shrink-0`}
+                          >
                             {w.prize}
                           </span>
                           {w.sectionLabel ? (
@@ -379,7 +389,10 @@ function AwardsPage() {
                         <h3 className="font-extrabold text-xs sm:text-sm text-foreground line-clamp-1 leading-snug">
                           {awn?.name || "Award"}
                           {w.subcategory ? (
-                            <span className="text-muted-foreground font-medium"> — {w.subcategory}</span>
+                            <span className="text-muted-foreground font-medium">
+                              {" "}
+                              — {w.subcategory}
+                            </span>
                           ) : null}
                         </h3>
                       </div>
@@ -436,7 +449,9 @@ function AwardsPage() {
                           </div>
                           <div className="flex flex-col gap-0.5 min-w-0">
                             <div className="flex items-center gap-2 flex-wrap">
-                              <span className={`text-[9px] sm:text-[10px] px-2.5 py-0.5 rounded-full ${badgeStyle} font-extrabold w-fit`}>
+                              <span
+                                className={`text-[9px] sm:text-[10px] px-2.5 py-0.5 rounded-full ${badgeStyle} font-extrabold w-fit`}
+                              >
                                 {w.prize}
                               </span>
                               {w.sectionLabel ? (
@@ -447,10 +462,16 @@ function AwardsPage() {
                             </div>
                             <p className="font-extrabold text-xs sm:text-sm text-foreground truncate mt-0.5">
                               {awn?.name || "Award"}
-                              {w.subcategory ? <span className="text-muted-foreground font-medium"> — {w.subcategory}</span> : null}
+                              {w.subcategory ? (
+                                <span className="text-muted-foreground font-medium">
+                                  {" "}
+                                  — {w.subcategory}
+                                </span>
+                              ) : null}
                             </p>
                             <p className="text-[11px] sm:text-xs text-muted-foreground truncate font-medium">
-                              <span className="text-foreground font-bold">{w.recipientName}</span> • {classAndSection}
+                              <span className="text-foreground font-bold">{w.recipientName}</span> •{" "}
+                              {classAndSection}
                             </p>
                           </div>
                         </div>
@@ -478,7 +499,8 @@ function AwardsPage() {
             <Trophy className="h-10 w-10 text-muted-foreground mx-auto mb-3" />
             <h3 className="font-display text-xl font-bold text-foreground">No awards found</h3>
             <p className="text-xs text-muted-foreground mt-1.5">
-              No award winners match your active filter criteria. Try clearing search terms or selecting a different category.
+              No award winners match your active filter criteria. Try clearing search terms or
+              selecting a different category.
             </p>
             <Button onClick={resetFilters} className="mt-4 rounded-xl font-bold">
               Reset Filters

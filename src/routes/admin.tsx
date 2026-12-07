@@ -4,7 +4,9 @@ import { supabase } from "@/lib/supabase";
 
 export const Route = createFileRoute("/admin")({
   beforeLoad: async () => {
-    const { data: { session } } = await supabase.auth.getSession();
+    const {
+      data: { session },
+    } = await supabase.auth.getSession();
     if (!session) {
       throw redirect({
         to: "/login",
@@ -13,9 +15,6 @@ export const Route = createFileRoute("/admin")({
   },
   component: AdminShell,
   head: () => ({
-    meta: [
-      { title: "Admin - Victory" },
-      { name: "robots", content: "noindex" },
-    ],
+    meta: [{ title: "Admin - Victory" }, { name: "robots", content: "noindex" }],
   }),
 });

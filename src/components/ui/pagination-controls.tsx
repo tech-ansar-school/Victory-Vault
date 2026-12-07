@@ -1,10 +1,5 @@
 import React from "react";
-import {
-  CaretLeft,
-  CaretRight,
-  CaretDoubleLeft,
-  CaretDoubleRight,
-} from "@phosphor-icons/react";
+import { CaretLeft, CaretRight, CaretDoubleLeft, CaretDoubleRight } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 
 export interface PaginationControlsProps {
@@ -41,13 +36,9 @@ export function PaginationControls({
 
   // Compute start and end items
   const startItem =
-    totalItems !== undefined && totalItems > 0
-      ? (validCurrentPage - 1) * (pageSize || 10) + 1
-      : 0;
+    totalItems !== undefined && totalItems > 0 ? (validCurrentPage - 1) * (pageSize || 10) + 1 : 0;
   const endItem =
-    totalItems !== undefined
-      ? Math.min(validCurrentPage * (pageSize || 10), totalItems)
-      : 0;
+    totalItems !== undefined ? Math.min(validCurrentPage * (pageSize || 10), totalItems) : 0;
 
   // Generate visible page numbers with ellipsis
   const getPageNumbers = () => {
@@ -58,15 +49,9 @@ export function PaginationControls({
     const right = validCurrentPage + delta;
 
     for (let i = 1; i <= totalPages; i++) {
-      if (
-        i === 1 ||
-        i === totalPages ||
-        (i >= left && i <= right)
-      ) {
+      if (i === 1 || i === totalPages || (i >= left && i <= right)) {
         range.push(i);
-      } else if (
-        range[range.length - 1] !== "ellipsis"
-      ) {
+      } else if (range[range.length - 1] !== "ellipsis") {
         range.push("ellipsis");
       }
     }
@@ -148,7 +133,7 @@ export function PaginationControls({
                 >
                   {p}
                 </button>
-              )
+              ),
             )}
           </div>
 
@@ -232,7 +217,7 @@ export function PaginationControls({
               >
                 {p}
               </button>
-            )
+            ),
           )}
         </div>
 

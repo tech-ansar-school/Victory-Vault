@@ -1,6 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo } from "react";
-import { ArrowLeft, BookOpen, DownloadSimple, FileText, CalendarBlank, EnvelopeSimple } from "@phosphor-icons/react";
+import {
+  ArrowLeft,
+  BookOpen,
+  DownloadSimple,
+  FileText,
+  CalendarBlank,
+  EnvelopeSimple,
+} from "@phosphor-icons/react";
 import { useStore, useIsLoading } from "@/lib/store";
 import { RichTextRenderer } from "@/components/ui/rich-text-editor";
 import { SmartImage } from "@/components/ui/smart-image";
@@ -13,7 +20,10 @@ export const Route = createFileRoute("/research_/$paperId")({
   head: () => ({
     meta: [
       { title: `Research Paper Details — Victory` },
-      { name: "description", content: "Read faculty research abstract, details, and full document." },
+      {
+        name: "description",
+        content: "Read faculty research abstract, details, and full document.",
+      },
     ],
   }),
 });
@@ -39,9 +49,16 @@ function ResearchDetailPage() {
     return (
       <div className="mx-auto max-w-2xl px-6 py-20 text-center">
         <BookOpen className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-        <h1 className="font-display text-2xl font-bold text-foreground">Research Paper Not Found</h1>
-        <p className="text-muted-foreground mt-2 text-sm">The research paper you are looking for does not exist or has been removed.</p>
-        <Link to="/research" className="inline-flex items-center gap-2 mt-6 px-4 py-2 rounded-xl bg-primary text-primary-foreground text-sm font-bold">
+        <h1 className="font-display text-2xl font-bold text-foreground">
+          Research Paper Not Found
+        </h1>
+        <p className="text-muted-foreground mt-2 text-sm">
+          The research paper you are looking for does not exist or has been removed.
+        </p>
+        <Link
+          to="/research"
+          className="inline-flex items-center gap-2 mt-6 px-4 py-2 rounded-xl bg-primary text-primary-foreground text-sm font-bold"
+        >
           <ArrowLeft className="h-4 w-4" /> Return to Research List
         </Link>
       </div>
@@ -95,7 +112,9 @@ function ResearchDetailPage() {
               </div>
               <div>
                 <p className="text-xs font-medium text-muted-foreground">Authored by</p>
-                <p className="text-sm sm:text-base font-extrabold text-foreground">{paper.author}</p>
+                <p className="text-sm sm:text-base font-extrabold text-foreground">
+                  {paper.author}
+                </p>
               </div>
             </div>
 
@@ -141,7 +160,9 @@ function ResearchDetailPage() {
                 <h2 className="font-display text-xl font-bold text-foreground flex items-center gap-2">
                   <FileText className="h-5 w-5 text-blue-500" /> Document Reader
                 </h2>
-                <p className="text-xs text-muted-foreground mt-0.5">Read full research paper below or download original PDF.</p>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  Read full research paper below or download original PDF.
+                </p>
               </div>
               <a
                 href={paper.fileUrl}
@@ -156,16 +177,14 @@ function ResearchDetailPage() {
             </div>
 
             {/* Embedded PDF Viewer */}
-            <PdfViewer
-              url={paper.fileUrl}
-              title={paper.title}
-              height="h-[650px]"
-            />
+            <PdfViewer url={paper.fileUrl} title={paper.title} height="h-[650px]" />
           </section>
         ) : (
           <div className="p-6 rounded-2xl border border-border bg-secondary/30 text-center">
             <FileText className="h-8 w-8 text-muted-foreground mx-auto mb-2" />
-            <p className="text-sm font-semibold text-muted-foreground">No attached PDF file available for this research paper.</p>
+            <p className="text-sm font-semibold text-muted-foreground">
+              No attached PDF file available for this research paper.
+            </p>
           </div>
         )}
       </main>

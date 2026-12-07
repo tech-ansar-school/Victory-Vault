@@ -1,25 +1,100 @@
 import { useSyncExternalStore } from "react";
-import { supabase, assertAuthenticatedSession } from "./supabase";
+import { supabase, assertAuthenticatedSession, createIsolatedClient } from "./supabase";
 
 export const DIVISIONS = [
-  "Pre-KG", "Jr KG", "Sr KG",
-  "Class I", "Class II", "Class III", "Class IV", "Class V", "Class VI",
-  "Class VII", "Class VIII", "Class IX", "Class X", "Class XI", "Class XII",
+  "Pre-KG",
+  "Jr KG",
+  "Sr KG",
+  "Class I",
+  "Class II",
+  "Class III",
+  "Class IV",
+  "Class V",
+  "Class VI",
+  "Class VII",
+  "Class VIII",
+  "Class IX",
+  "Class X",
+  "Class XI",
+  "Class XII",
 ] as const;
 export type Division = (typeof DIVISIONS)[number];
 
-export type AwardName = { id: string; name: string; description: string; color?: string; subcategories: string[]; hasSections: boolean; };
-export type Student = { id: string; name: string; division: Division; section: string; photoUrl?: string; };
-export type Award = { id: string; awardNameId: string; prize: string; recipientName: string; division: Division; section?: string; studentId?: string; date: string; citation?: string; photoUrl: string; subcategory?: string; sectionLabel?: string; };
-export type Star = { id: string; division: Division; section?: string; studentId?: string; month: string; studentName: string; citation?: string; photoUrl: string; };
+export type AwardName = {
+  id: string;
+  name: string;
+  description: string;
+  color?: string;
+  subcategories: string[];
+  hasSections: boolean;
+};
+export type Student = {
+  id: string;
+  name: string;
+  division: Division;
+  section: string;
+  photoUrl?: string;
+};
+export type Award = {
+  id: string;
+  awardNameId: string;
+  prize: string;
+  recipientName: string;
+  division: Division;
+  section?: string;
+  studentId?: string;
+  date: string;
+  citation?: string;
+  photoUrl: string;
+  subcategory?: string;
+  sectionLabel?: string;
+};
+export type Star = {
+  id: string;
+  division: Division;
+  section?: string;
+  studentId?: string;
+  month: string;
+  studentName: string;
+  citation?: string;
+  photoUrl: string;
+};
 export type PaperStatus = "pending" | "approved" | "rejected";
-export type Paper = { id: string; title: string; author: string; authorEmail?: string; subject: string; date: string; abstract: string; status: PaperStatus; fileUrl?: string; coverUrl?: string; };
+export type Paper = {
+  id: string;
+  title: string;
+  author: string;
+  authorEmail?: string;
+  subject: string;
+  date: string;
+  abstract: string;
+  status: PaperStatus;
+  fileUrl?: string;
+  coverUrl?: string;
+};
 
-export type CustomUser = { id: string; email: string; role: string; password?: string; adminPermissionOnly: boolean; };
-export type ActionLog = { id: string; actorEmail: string; actionType: string; entityType: string; details: string; createdAt: string; };
+export type CustomUser = {
+  id: string;
+  email: string;
+  role: string;
+  password?: string;
+  adminPermissionOnly: boolean;
+};
+export type ActionLog = {
+  id: string;
+  actorEmail: string;
+  actionType: string;
+  entityType: string;
+  details: string;
+  createdAt: string;
+};
 
 type State = {
-  awardNames: AwardName[]; students: Student[]; awards: Award[]; stars: Star[]; papers: Paper[];
+  awardNames: AwardName[];
+  students: Student[];
+  awards: Award[];
+  stars: Star[];
+  papers: Paper[];
   user: CustomUser | null;
   adminUsers: CustomUser[];
   actionLogs: ActionLog[];
@@ -37,13 +112,15 @@ function readCache(): Omit<State, "loading" | "user"> | null {
     const { ts, data } = JSON.parse(raw);
     if (!data) return null;
     return { ts, ...data };
-  } catch { return null; }
+  } catch {
+    return null;
+  }
 }
 
 function writeCache(data: Omit<State, "loading" | "user">) {
   try {
     localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), data }));
-  } catch { }
+  } catch {}
 }
 
 function getCacheAge(): number {
@@ -52,7 +129,9 @@ function getCacheAge(): number {
     if (!raw) return Infinity;
     const { ts } = JSON.parse(raw);
     return Date.now() - (ts || 0);
-  } catch { return Infinity; }
+  } catch {
+    return Infinity;
+  }
 }
 
 // Boot state: load from cache immediately so the first render is instant (0ms)
@@ -184,13 +263,85 @@ function cleanPhotoUrl(url?: string, name?: string): string {
 }
 
 // Mappers
-function mapAwn(d: any): AwardName { return { id: d.id, name: d.name, description: d.description, color: d.color, subcategories: d.subcategories || [], hasSections: d.has_sections || false }; }
-function mapStu(d: any): Student { return { id: d.id, name: d.name, division: d.division, section: d.section || "", photoUrl: cleanPhotoUrl(d.photo_url, d.name) }; }
-function mapAwd(d: any): Award { return { id: d.id, awardNameId: d.award_name_id || "", prize: d.prize, recipientName: d.recipient_name, division: d.division, section: d.section || "", studentId: d.student_id, date: d.award_date, citation: d.citation, photoUrl: cleanPhotoUrl(d.photo_url, d.recipient_name), subcategory: d.subcategory || "", sectionLabel: d.section_label || "" }; }
-function mapStr(d: any): Star { return { id: d.id, division: d.division || "", section: d.section || "", studentId: d.student_id, month: formatMonthText(d.month), studentName: d.student_name || "", citation: d.citation || "", photoUrl: cleanPhotoUrl(d.photo_url, d.student_name) }; }
-function mapPpr(d: any): Paper { return { id: d.id, title: d.title, author: d.author_name, authorEmail: d.author_email, subject: d.subject, date: d.paper_date, abstract: d.abstract, status: d.status, fileUrl: d.file_url, coverUrl: cleanPhotoUrl(d.cover_url, d.title) }; }
-function mapUser(d: any): CustomUser { return { id: d.id, email: d.email, role: d.role || "admin", adminPermissionOnly: d.admin_permission_only || false }; }
-function mapLog(d: any): ActionLog { return { id: d.id, actorEmail: d.actor_email || "system", actionType: d.action_type || "", entityType: d.entity_type || "", details: d.details || "", createdAt: d.created_at || "" }; }
+function mapAwn(d: any): AwardName {
+  return {
+    id: d.id,
+    name: d.name,
+    description: d.description,
+    color: d.color,
+    subcategories: d.subcategories || [],
+    hasSections: d.has_sections || false,
+  };
+}
+function mapStu(d: any): Student {
+  return {
+    id: d.id,
+    name: d.name,
+    division: d.division,
+    section: d.section || "",
+    photoUrl: cleanPhotoUrl(d.photo_url, d.name),
+  };
+}
+function mapAwd(d: any): Award {
+  return {
+    id: d.id,
+    awardNameId: d.award_name_id || "",
+    prize: d.prize,
+    recipientName: d.recipient_name,
+    division: d.division,
+    section: d.section || "",
+    studentId: d.student_id,
+    date: d.award_date,
+    citation: d.citation,
+    photoUrl: cleanPhotoUrl(d.photo_url, d.recipient_name),
+    subcategory: d.subcategory || "",
+    sectionLabel: d.section_label || "",
+  };
+}
+function mapStr(d: any): Star {
+  return {
+    id: d.id,
+    division: d.division || "",
+    section: d.section || "",
+    studentId: d.student_id,
+    month: formatMonthText(d.month),
+    studentName: d.student_name || "",
+    citation: d.citation || "",
+    photoUrl: cleanPhotoUrl(d.photo_url, d.student_name),
+  };
+}
+function mapPpr(d: any): Paper {
+  return {
+    id: d.id,
+    title: d.title,
+    author: d.author_name,
+    authorEmail: d.author_email,
+    subject: d.subject,
+    date: d.paper_date,
+    abstract: d.abstract,
+    status: d.status,
+    fileUrl: d.file_url,
+    coverUrl: cleanPhotoUrl(d.cover_url, d.title),
+  };
+}
+function mapUser(d: any): CustomUser {
+  return {
+    id: d.id,
+    email: d.email,
+    role: d.role || "admin",
+    adminPermissionOnly: d.admin_permission_only || false,
+  };
+}
+function mapLog(d: any): ActionLog {
+  return {
+    id: d.id,
+    actorEmail: d.actor_email || "system",
+    actionType: d.action_type || "",
+    entityType: d.entity_type || "",
+    details: d.details || "",
+    createdAt: d.created_at || "",
+  };
+}
 
 async function safeFetch(promise: any, fallback?: () => any) {
   try {
@@ -231,28 +382,41 @@ async function fetchAll(force = false) {
   fetching = true;
 
   // Only show skeleton if we have no cached data at all
-    const hasData = state.awards.length > 0 || state.stars.length > 0 || state.awardNames.length > 0;
+  const hasData = state.awards.length > 0 || state.stars.length > 0 || state.awardNames.length > 0;
   if (!hasData) {
     state = { ...state, loading: true };
     emit();
   }
 
   try {
-    const { data: { session } } = await supabase.auth.getSession();
+    const {
+      data: { session },
+    } = await supabase.auth.getSession();
     const isAuth = !!session?.user;
 
     const queries: Promise<any>[] = [
       safeFetch(supabase.from("award_names").select("*").order("name")),
       safeFetch(supabase.from("students").select("*").order("name")),
-      safeFetch(supabase.from("awards").select("*").order("created_at", { ascending: false }), () => supabase.from("awards").select("*")),
-      safeFetch(supabase.from("stars_of_month").select("*").order("created_at", { ascending: false }), () => supabase.from("stars_of_month").select("*")),
-      safeFetch(supabase.from("research_papers").select("*").order("created_at", { ascending: false }), () => supabase.from("research_papers").select("*")),
+      safeFetch(supabase.from("awards").select("*").order("created_at", { ascending: false }), () =>
+        supabase.from("awards").select("*"),
+      ),
+      safeFetch(
+        supabase.from("stars_of_month").select("*").order("created_at", { ascending: false }),
+        () => supabase.from("stars_of_month").select("*"),
+      ),
+      safeFetch(
+        supabase.from("research_papers").select("*").order("created_at", { ascending: false }),
+        () => supabase.from("research_papers").select("*"),
+      ),
     ];
 
     if (isAuth) {
       queries.push(
         safeFetch(supabase.from("admin_users").select("*").order("email")),
-        safeFetch(supabase.from("action_logs").select("*").order("created_at", { ascending: false }), () => supabase.from("action_logs").select("*")),
+        safeFetch(
+          supabase.from("action_logs").select("*").order("created_at", { ascending: false }),
+          () => supabase.from("action_logs").select("*"),
+        ),
       );
     }
 
@@ -274,7 +438,16 @@ async function fetchAll(force = false) {
     lastFetchTime = Date.now();
     writeCache(fresh);
 
-    state = { ...state, ...fresh, loading: false };
+    // Role comes from admin_users (server-controlled), never from editable auth metadata.
+    let user = state.user;
+    if (isAuth && user) {
+      const row = fresh.adminUsers.find((u: CustomUser) => u.id === user!.id);
+      user = row
+        ? { ...user, role: row.role, adminPermissionOnly: row.adminPermissionOnly }
+        : { ...user, role: "none" };
+    }
+
+    state = { ...state, ...fresh, user, loading: false };
     emit();
   } catch (e) {
     console.error("Failed to fetch from Supabase", e);
@@ -285,7 +458,9 @@ async function fetchAll(force = false) {
   }
 }
 
-function emit() { for (const l of listeners) l(); }
+function emit() {
+  for (const l of listeners) l();
+}
 
 // After any mutation, write the updated state back to cache so the next visit is still fast
 function syncCache() {
@@ -307,12 +482,16 @@ export async function logAction(actionType: string, entityType: string, details:
     await assertAuthenticatedSession();
     const currentUser = state.user || { email: "admin" };
     const actorEmail = currentUser.email;
-    const { data } = await supabase.from("action_logs").insert({
-      actor_email: actorEmail,
-      action_type: actionType,
-      entity_type: entityType,
-      details: details,
-    }).select().single();
+    const { data } = await supabase
+      .from("action_logs")
+      .insert({
+        actor_email: actorEmail,
+        action_type: actionType,
+        entity_type: entityType,
+        details: details,
+      })
+      .select()
+      .single();
     if (data) {
       state = { ...state, actionLogs: [mapLog(data), ...state.actionLogs] };
       emit();
@@ -331,12 +510,19 @@ function subscribe(l: () => void) {
   return () => listeners.delete(l);
 }
 export function useStore<T>(selector: (s: State) => T): T {
-  return useSyncExternalStore(subscribe, () => selector(state), () => selector(initialState));
+  return useSyncExternalStore(
+    subscribe,
+    () => selector(state),
+    () => selector(initialState),
+  );
 }
 export function useIsLoading(): boolean {
-  return useSyncExternalStore(subscribe, () => state.loading, () => initialState.loading);
+  return useSyncExternalStore(
+    subscribe,
+    () => state.loading,
+    () => initialState.loading,
+  );
 }
-
 
 export function readFileAsDataUrl(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -346,10 +532,33 @@ export function readFileAsDataUrl(file: File): Promise<string> {
     r.readAsDataURL(file);
   });
 }
-export const SUBJECTS = ["Mathematics", "Science", "Humanities", "Wellbeing", "Arts", "Languages"] as const;
-export const AWARD_SECTIONS = ["Sprouts", "LP", "Primary", "Middle", "Secondary", "Senior Secondary"] as const;
+export const SUBJECTS = [
+  "Mathematics",
+  "Science",
+  "Humanities",
+  "Wellbeing",
+  "Arts",
+  "Languages",
+] as const;
+export const AWARD_SECTIONS = [
+  "Sprouts",
+  "LP",
+  "Primary",
+  "Middle",
+  "Secondary",
+  "Senior Secondary",
+] as const;
 export type AwardSection = (typeof AWARD_SECTIONS)[number];
-export const PRIZES = ["1st Prize", "2nd Prize", "3rd Prize", "Gold Medal", "Silver Medal", "Bronze Medal", "Special Mention", "Honourable Mention"] as const;
+export const PRIZES = [
+  "1st Prize",
+  "2nd Prize",
+  "3rd Prize",
+  "Gold Medal",
+  "Silver Medal",
+  "Bronze Medal",
+  "Special Mention",
+  "Honourable Mention",
+] as const;
 
 export const PRIZE_POINTS: Record<string, number> = {
   "1st Prize": 100,
@@ -365,15 +574,24 @@ export const PRIZE_POINTS: Record<string, number> = {
 export const awardNameActions = {
   create: async (input: Omit<AwardName, "id">) => {
     await assertAuthenticatedSession();
-    const { data, error } = await supabase.from('award_names').insert({
-      name: input.name, description: input.description, color: input.color,
-      subcategories: input.subcategories || [],
-      has_sections: input.hasSections || false,
-    }).select().single();
+    const { data, error } = await supabase
+      .from("award_names")
+      .insert({
+        name: input.name,
+        description: input.description,
+        color: input.color,
+        subcategories: input.subcategories || [],
+        has_sections: input.hasSections || false,
+      })
+      .select()
+      .single();
     if (error) console.error("Error creating award name:", error);
     if (data) {
       const awn = mapAwn(data);
-      state = { ...state, awardNames: [...state.awardNames, awn].sort((a, b) => a.name.localeCompare(b.name)) };
+      state = {
+        ...state,
+        awardNames: [...state.awardNames, awn].sort((a, b) => a.name.localeCompare(b.name)),
+      };
       emit();
       syncCache();
       logAction("create", "award_name", `Created Award Name: ${awn.name}`);
@@ -388,10 +606,20 @@ export const awardNameActions = {
     if (patch.color !== undefined) dbPatch.color = patch.color;
     if (patch.subcategories !== undefined) dbPatch.subcategories = patch.subcategories;
     if (patch.hasSections !== undefined) dbPatch.has_sections = patch.hasSections;
-    const { data } = await supabase.from('award_names').update(dbPatch).eq('id', id).select().single();
+    const { data } = await supabase
+      .from("award_names")
+      .update(dbPatch)
+      .eq("id", id)
+      .select()
+      .single();
     if (data) {
       const awn = mapAwn(data);
-      state = { ...state, awardNames: state.awardNames.map(c => c.id === id ? awn : c).sort((a, b) => a.name.localeCompare(b.name)) };
+      state = {
+        ...state,
+        awardNames: state.awardNames
+          .map((c) => (c.id === id ? awn : c))
+          .sort((a, b) => a.name.localeCompare(b.name)),
+      };
       emit();
       syncCache();
       logAction("update", "award_name", `Updated Award Name: ${awn.name}`);
@@ -399,9 +627,9 @@ export const awardNameActions = {
   },
   remove: async (id: string) => {
     await assertAuthenticatedSession();
-    const target = state.awardNames.find(c => c.id === id);
-    await supabase.from('award_names').delete().eq('id', id);
-    state = { ...state, awardNames: state.awardNames.filter(c => c.id !== id) };
+    const target = state.awardNames.find((c) => c.id === id);
+    await supabase.from("award_names").delete().eq("id", id);
+    state = { ...state, awardNames: state.awardNames.filter((c) => c.id !== id) };
     emit();
     syncCache();
     if (target) logAction("delete", "award_name", `Deleted Award Name: ${target.name}`);
@@ -414,13 +642,23 @@ export const awardNameActions = {
 export const studentActions = {
   create: async (input: Omit<Student, "id">) => {
     await assertAuthenticatedSession();
-    const { data, error } = await supabase.from('students').insert({
-      name: input.name, division: input.division, section: input.section, photo_url: input.photoUrl
-    }).select().single();
+    const { data, error } = await supabase
+      .from("students")
+      .insert({
+        name: input.name,
+        division: input.division,
+        section: input.section,
+        photo_url: input.photoUrl,
+      })
+      .select()
+      .single();
     if (error) console.error("Error creating student:", error);
     if (data) {
       const s = mapStu(data);
-      state = { ...state, students: [...state.students, s].sort((a, b) => a.name.localeCompare(b.name)) };
+      state = {
+        ...state,
+        students: [...state.students, s].sort((a, b) => a.name.localeCompare(b.name)),
+      };
       emit();
       syncCache();
       logAction("create", "student", `Created Student: ${s.name} (${s.division} ${s.section})`);
@@ -435,11 +673,16 @@ export const studentActions = {
     if (patch.section !== undefined) dbPatch.section = patch.section;
     if (patch.photoUrl !== undefined) dbPatch.photo_url = patch.photoUrl;
 
-    const { data, error } = await supabase.from('students').update(dbPatch).eq('id', id).select().single();
+    const { data, error } = await supabase
+      .from("students")
+      .update(dbPatch)
+      .eq("id", id)
+      .select()
+      .single();
     if (error) console.error("Error updating student:", error);
     if (data) {
       const s = mapStu(data);
-      state = { ...state, students: state.students.map(c => c.id === id ? s : c) };
+      state = { ...state, students: state.students.map((c) => (c.id === id ? s : c)) };
       emit();
       syncCache();
       logAction("update", "student", `Updated Student: ${s.name}`);
@@ -447,9 +690,9 @@ export const studentActions = {
   },
   remove: async (id: string) => {
     await assertAuthenticatedSession();
-    const target = state.students.find(s => s.id === id);
-    await supabase.from('students').delete().eq('id', id);
-    state = { ...state, students: state.students.filter(c => c.id !== id) };
+    const target = state.students.find((s) => s.id === id);
+    await supabase.from("students").delete().eq("id", id);
+    state = { ...state, students: state.students.filter((c) => c.id !== id) };
     emit();
     syncCache();
     if (target) logAction("delete", "student", `Deleted Student: ${target.name}`);
@@ -462,12 +705,23 @@ export const studentActions = {
 export const awardActions = {
   create: async (input: Omit<Award, "id">) => {
     await assertAuthenticatedSession();
-    const { data } = await supabase.from('awards').insert({
-      award_name_id: input.awardNameId || null, prize: input.prize,
-      recipient_name: input.recipientName, division: input.division, section: input.section, student_id: input.studentId || null,
-      award_date: input.date, citation: input.citation, photo_url: input.photoUrl,
-      subcategory: input.subcategory || null, section_label: input.sectionLabel || null,
-    }).select().single();
+    const { data } = await supabase
+      .from("awards")
+      .insert({
+        award_name_id: input.awardNameId || null,
+        prize: input.prize,
+        recipient_name: input.recipientName,
+        division: input.division,
+        section: input.section,
+        student_id: input.studentId || null,
+        award_date: input.date,
+        citation: input.citation,
+        photo_url: input.photoUrl,
+        subcategory: input.subcategory || null,
+        section_label: input.sectionLabel || null,
+      })
+      .select()
+      .single();
     if (data) {
       const a = mapAwd(data);
       state = { ...state, awards: [a, ...state.awards] };
@@ -491,10 +745,10 @@ export const awardActions = {
     if (patch.subcategory !== undefined) payload.subcategory = patch.subcategory || null;
     if (patch.sectionLabel !== undefined) payload.section_label = patch.sectionLabel || null;
 
-    const { data } = await supabase.from('awards').update(payload).eq('id', id).select().single();
+    const { data } = await supabase.from("awards").update(payload).eq("id", id).select().single();
     if (data) {
       const a = mapAwd(data);
-      state = { ...state, awards: state.awards.map(x => x.id === id ? a : x) };
+      state = { ...state, awards: state.awards.map((x) => (x.id === id ? a : x)) };
       emit();
       syncCache();
       logAction("update", "award", `Updated Award: ${a.recipientName} (${a.prize})`);
@@ -502,9 +756,9 @@ export const awardActions = {
   },
   remove: async (id: string) => {
     await assertAuthenticatedSession();
-    const target = state.awards.find(a => a.id === id);
-    await supabase.from('awards').delete().eq('id', id);
-    state = { ...state, awards: state.awards.filter(a => a.id !== id) };
+    const target = state.awards.find((a) => a.id === id);
+    await supabase.from("awards").delete().eq("id", id);
+    state = { ...state, awards: state.awards.filter((a) => a.id !== id) };
     emit();
     syncCache();
     if (target) logAction("delete", "award", `Deleted Award for: ${target.recipientName}`);
@@ -517,11 +771,19 @@ export const awardActions = {
 export const starActions = {
   create: async (input: Omit<Star, "id">) => {
     await assertAuthenticatedSession();
-    const { data } = await supabase.from('stars_of_month').insert({
-      division: input.division, section: input.section, student_id: input.studentId || null,
-      month: parseMonthText(input.month), student_name: input.studentName,
-      citation: input.citation, photo_url: input.photoUrl,
-    }).select().single();
+    const { data } = await supabase
+      .from("stars_of_month")
+      .insert({
+        division: input.division,
+        section: input.section,
+        student_id: input.studentId || null,
+        month: parseMonthText(input.month),
+        student_name: input.studentName,
+        citation: input.citation,
+        photo_url: input.photoUrl,
+      })
+      .select()
+      .single();
     if (data) {
       const s = mapStr(data);
       state = { ...state, stars: [s, ...state.stars] };
@@ -541,10 +803,15 @@ export const starActions = {
     if (patch.citation !== undefined) payload.citation = patch.citation;
     if (patch.photoUrl !== undefined) payload.photo_url = patch.photoUrl;
 
-    const { data } = await supabase.from('stars_of_month').update(payload).eq('id', id).select().single();
+    const { data } = await supabase
+      .from("stars_of_month")
+      .update(payload)
+      .eq("id", id)
+      .select()
+      .single();
     if (data) {
       const s = mapStr(data);
-      state = { ...state, stars: state.stars.map(x => x.id === id ? s : x) };
+      state = { ...state, stars: state.stars.map((x) => (x.id === id ? s : x)) };
       emit();
       syncCache();
       logAction("update", "star", `Updated Star: ${s.studentName} for ${s.month}`);
@@ -552,9 +819,9 @@ export const starActions = {
   },
   remove: async (id: string) => {
     await assertAuthenticatedSession();
-    const target = state.stars.find(s => s.id === id);
-    await supabase.from('stars_of_month').delete().eq('id', id);
-    state = { ...state, stars: state.stars.filter(s => s.id !== id) };
+    const target = state.stars.find((s) => s.id === id);
+    await supabase.from("stars_of_month").delete().eq("id", id);
+    state = { ...state, stars: state.stars.filter((s) => s.id !== id) };
     emit();
     syncCache();
     if (target) logAction("delete", "star", `Deleted Star for: ${target.studentName}`);
@@ -566,11 +833,21 @@ export const starActions = {
 
 export const paperActions = {
   create: async (input: Omit<Paper, "id">) => {
-    const { data } = await supabase.from('research_papers').insert({
-      title: input.title, author_name: input.author, author_email: input.authorEmail, subject: input.subject,
-      paper_date: input.date, abstract: input.abstract, status: input.status,
-      file_url: input.fileUrl, cover_url: input.coverUrl,
-    }).select().single();
+    const { data } = await supabase
+      .from("research_papers")
+      .insert({
+        title: input.title,
+        author_name: input.author,
+        author_email: input.authorEmail,
+        subject: input.subject,
+        paper_date: input.date,
+        abstract: input.abstract,
+        status: input.status,
+        file_url: input.fileUrl,
+        cover_url: input.coverUrl,
+      })
+      .select()
+      .single();
     if (data) {
       const p = mapPpr(data);
       state = { ...state, papers: [p, ...state.papers] };
@@ -592,10 +869,15 @@ export const paperActions = {
     if (patch.fileUrl !== undefined) payload.file_url = patch.fileUrl;
     if (patch.coverUrl !== undefined) payload.cover_url = patch.coverUrl;
 
-    const { data } = await supabase.from('research_papers').update(payload).eq('id', id).select().single();
+    const { data } = await supabase
+      .from("research_papers")
+      .update(payload)
+      .eq("id", id)
+      .select()
+      .single();
     if (data) {
       const p = mapPpr(data);
-      state = { ...state, papers: state.papers.map(x => x.id === id ? p : x) };
+      state = { ...state, papers: state.papers.map((x) => (x.id === id ? p : x)) };
       emit();
       syncCache();
       logAction("update", "paper", `Updated Research Paper: ${p.title} (Status: ${p.status})`);
@@ -603,9 +885,9 @@ export const paperActions = {
   },
   remove: async (id: string) => {
     await assertAuthenticatedSession();
-    const target = state.papers.find(p => p.id === id);
-    await supabase.from('research_papers').delete().eq('id', id);
-    state = { ...state, papers: state.papers.filter(p => p.id !== id) };
+    const target = state.papers.find((p) => p.id === id);
+    await supabase.from("research_papers").delete().eq("id", id);
+    state = { ...state, papers: state.papers.filter((p) => p.id !== id) };
     emit();
     syncCache();
     if (target) logAction("delete", "paper", `Deleted Research Paper: ${target.title}`);
@@ -618,49 +900,45 @@ export const paperActions = {
 export const adminUserActions = {
   create: async (input: Omit<CustomUser, "id"> & { password?: string }) => {
     await assertAuthenticatedSession();
-    // 1. Create account via Supabase Auth with bcrypt hashing
-    const { data: authData, error: authError } = await supabase.auth.signUp({
-      email: input.email.trim(),
-      password: input.password || "password123",
-      options: {
-        data: {
-          role: input.role,
-          admin_permission_only: input.adminPermissionOnly ?? false,
-        },
-      },
-    });
-
-    if (authError) {
-      console.warn("Supabase auth signUp notice:", authError);
+    const email = input.email.trim().toLowerCase();
+    if (!input.password || input.password.length < 8) {
+      throw new Error("Password must be at least 8 characters.");
     }
 
-    const userId = authData?.user?.id || (typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : `usr_${Date.now()}`);
+    // 1. Register the person in admin_users first; the database trigger links
+    //    the new login to this row and takes the role from here.
+    const { error: rowError } = await supabase
+      .from("admin_users")
+      .upsert(
+        { email, role: input.role, admin_permission_only: input.adminPermissionOnly ?? false },
+        { onConflict: "email" },
+      );
+    if (rowError) throw new Error(`Could not save user: ${rowError.message}`);
 
-    // 2. Sync to public.admin_users without plaintext password column
-    const { data, error } = await supabase
-      .from('admin_users')
-      .upsert({
-        id: userId,
-        email: input.email.trim(),
-        role: input.role,
-        admin_permission_only: input.adminPermissionOnly ?? false,
-      })
-      .select()
-      .single();
+    // 2. Create the login on an isolated client so the current admin stays signed in.
+    const { error: authError } = await createIsolatedClient().auth.signUp({
+      email,
+      password: input.password,
+    });
+    if (authError) {
+      await supabase.from("admin_users").delete().eq("email", email);
+      throw new Error(`Could not create login: ${authError.message}`);
+    }
 
-    if (error) console.error("Error syncing admin_users:", error);
-
-    const u: CustomUser = data ? mapUser(data) : {
-      id: userId,
-      email: input.email.trim(),
-      role: input.role,
-      adminPermissionOnly: input.adminPermissionOnly,
-    };
+    const { data } = await supabase.from("admin_users").select().eq("email", email).single();
+    const u: CustomUser = data
+      ? mapUser(data)
+      : {
+          id: email,
+          email,
+          role: input.role,
+          adminPermissionOnly: input.adminPermissionOnly ?? false,
+        };
 
     state = {
       ...state,
       adminUsers: [...state.adminUsers.filter((x) => x.id !== u.id), u].sort((a, b) =>
-        a.email.localeCompare(b.email)
+        a.email.localeCompare(b.email),
       ),
     };
     emit();
@@ -673,9 +951,15 @@ export const adminUserActions = {
     const payload: any = {};
     if (patch.email !== undefined) payload.email = patch.email.trim();
     if (patch.role !== undefined) payload.role = patch.role;
-    if (patch.adminPermissionOnly !== undefined) payload.admin_permission_only = patch.adminPermissionOnly;
+    if (patch.adminPermissionOnly !== undefined)
+      payload.admin_permission_only = patch.adminPermissionOnly;
 
-    const { data } = await supabase.from('admin_users').update(payload).eq('id', id).select().single();
+    const { data } = await supabase
+      .from("admin_users")
+      .update(payload)
+      .eq("id", id)
+      .select()
+      .single();
 
     // If updating current logged in user's password, use Supabase Auth
     if (patch.password && state.user?.id === id) {
@@ -684,7 +968,7 @@ export const adminUserActions = {
 
     if (data) {
       const u = mapUser(data);
-      state = { ...state, adminUsers: state.adminUsers.map(usr => usr.id === id ? u : usr) };
+      state = { ...state, adminUsers: state.adminUsers.map((usr) => (usr.id === id ? u : usr)) };
       emit();
       syncCache();
       logAction("update", "user", `Updated User: ${u.email} (Role: ${u.role})`);
@@ -692,9 +976,9 @@ export const adminUserActions = {
   },
   remove: async (id: string) => {
     await assertAuthenticatedSession();
-    const target = state.adminUsers.find(u => u.id === id);
-    await supabase.from('admin_users').delete().eq('id', id);
-    state = { ...state, adminUsers: state.adminUsers.filter(usr => usr.id !== id) };
+    const target = state.adminUsers.find((u) => u.id === id);
+    await supabase.from("admin_users").delete().eq("id", id);
+    state = { ...state, adminUsers: state.adminUsers.filter((usr) => usr.id !== id) };
     emit();
     syncCache();
     if (target) {

@@ -1,6 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState, useMemo, useRef, KeyboardEvent } from "react";
-import { Plus, PencilSimple, Trash, LockKey, X, Stack, Tag, MagnifyingGlass } from "@phosphor-icons/react";
+import {
+  Plus,
+  PencilSimple,
+  Trash,
+  LockKey,
+  X,
+  Stack,
+  Tag,
+  MagnifyingGlass,
+} from "@phosphor-icons/react";
 import { useStore, awardNameActions, type AwardName, useIsLoading } from "@/lib/store";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -137,7 +146,7 @@ function AwardNamesPage() {
       (c) =>
         c.name.toLowerCase().includes(q) ||
         (c.description && c.description.toLowerCase().includes(q)) ||
-        (c.subcategories && c.subcategories.some((sub) => sub.toLowerCase().includes(q)))
+        (c.subcategories && c.subcategories.some((sub) => sub.toLowerCase().includes(q))),
     );
   }, [awardNames, searchQuery]);
 
@@ -278,13 +287,17 @@ function AwardNamesPage() {
                     )}
                   </div>
                   <p className="text-xs text-muted-foreground">
-                    If ON, each award entry will have a section field (Sprouts → LP → Primary → Middle → Secondary → Senior Secondary). Winners are grouped by section on the public page.
+                    If ON, each award entry will have a section field (Sprouts → LP → Primary →
+                    Middle → Secondary → Senior Secondary). Winners are grouped by section on the
+                    public page.
                   </p>
                 </div>
                 <button
                   type="button"
                   disabled={isLocked}
-                  onClick={() => !isLocked && setDraft({ ...draft, hasSections: !draft.hasSections })}
+                  onClick={() =>
+                    !isLocked && setDraft({ ...draft, hasSections: !draft.hasSections })
+                  }
                   className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors shrink-0 mt-0.5 ${draft.hasSections ? "bg-primary" : "bg-secondary border border-border"} ${isLocked ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}
                 >
                   <span
@@ -440,7 +453,8 @@ function AwardNamesPage() {
         description={
           awardNameToDelete ? (
             <>
-              Delete <strong className="text-foreground">"{awardNameToDelete.name}"</strong>? Awards under this category will lose their tag.
+              Delete <strong className="text-foreground">"{awardNameToDelete.name}"</strong>? Awards
+              under this category will lose their tag.
             </>
           ) : null
         }

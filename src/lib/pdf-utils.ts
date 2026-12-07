@@ -13,7 +13,10 @@ export function usePdfUrl(url?: string | null): string {
       return;
     }
 
-    if (url.startsWith("data:application/pdf;base64,") || url.startsWith("data:application/octet-stream;base64,")) {
+    if (
+      url.startsWith("data:application/pdf;base64,") ||
+      url.startsWith("data:application/octet-stream;base64,")
+    ) {
       try {
         const base64Data = url.split(",")[1];
         const binaryString = window.atob(base64Data);

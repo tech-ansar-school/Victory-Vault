@@ -1,6 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { Trophy, Medal, Crown, Diamond, Sparkle, MagnifyingGlass, Funnel, Question, X } from "@phosphor-icons/react";
+import {
+  Trophy,
+  Medal,
+  Crown,
+  Diamond,
+  Sparkle,
+  MagnifyingGlass,
+  Funnel,
+  Question,
+  X,
+} from "@phosphor-icons/react";
 import { useStore, DIVISIONS, type Division, PRIZE_POINTS, useIsLoading } from "@/lib/store";
 import { CardSkeletonGrid } from "@/components/ui/skeleton";
 import { SmartImage } from "@/components/ui/smart-image";
@@ -13,7 +23,10 @@ export const Route = createFileRoute("/leaderboard")({
   head: () => ({
     meta: [
       { title: "Leaderboard & Hall of Fame — Victory" },
-      { name: "description", content: "Student achievement rankings and points leaderboard across all divisions." },
+      {
+        name: "description",
+        content: "Student achievement rankings and points leaderboard across all divisions.",
+      },
     ],
   }),
 });
@@ -30,7 +43,10 @@ function LeaderboardPage() {
 
   // Calculate raw points and sort descending
   const leaderboard = useMemo(() => {
-    const map = new Map<string, { student: any; points: number; awardsCount: number; starsCount: number; photoUrl?: string }>();
+    const map = new Map<
+      string,
+      { student: any; points: number; awardsCount: number; starsCount: number; photoUrl?: string }
+    >();
 
     awards.forEach((a) => {
       if (division !== "All" && a.division !== division) return;
@@ -39,7 +55,13 @@ function LeaderboardPage() {
         if (stu) {
           const pts = PRIZE_POINTS[a.prize] || 10;
           const photoUrl = stu.photoUrl || a.photoUrl;
-          const current = map.get(stu.id) || { student: stu, points: 0, awardsCount: 0, starsCount: 0, photoUrl };
+          const current = map.get(stu.id) || {
+            student: stu,
+            points: 0,
+            awardsCount: 0,
+            starsCount: 0,
+            photoUrl,
+          };
           current.points += pts;
           current.awardsCount += 1;
           if (!current.photoUrl && photoUrl) current.photoUrl = photoUrl;
@@ -55,7 +77,13 @@ function LeaderboardPage() {
         if (stu) {
           const pts = 50;
           const photoUrl = stu.photoUrl || s.photoUrl;
-          const current = map.get(stu.id) || { student: stu, points: 0, awardsCount: 0, starsCount: 0, photoUrl };
+          const current = map.get(stu.id) || {
+            student: stu,
+            points: 0,
+            awardsCount: 0,
+            starsCount: 0,
+            photoUrl,
+          };
           current.points += pts;
           current.starsCount += 1;
           if (!current.photoUrl && photoUrl) current.photoUrl = photoUrl;
@@ -67,7 +95,11 @@ function LeaderboardPage() {
     const list = Array.from(map.values()).sort((a, b) => b.points - a.points);
     if (!searchQuery.trim()) return list;
     const q = searchQuery.toLowerCase();
-    return list.filter((item) => item.student.name.toLowerCase().includes(q) || item.student.division.toLowerCase().includes(q));
+    return list.filter(
+      (item) =>
+        item.student.name.toLowerCase().includes(q) ||
+        item.student.division.toLowerCase().includes(q),
+    );
   }, [awards, stars, students, division, searchQuery]);
 
   // Assign ranks handling tied points (e.g. if 3 students have 20 pts, all 3 get rank #3)
@@ -146,7 +178,9 @@ function LeaderboardPage() {
             >
               <option value="All">All Divisions</option>
               {DIVISIONS.map((d) => (
-                <option key={d} value={d}>{d}</option>
+                <option key={d} value={d}>
+                  {d}
+                </option>
               ))}
             </select>
           </div>
@@ -190,17 +224,23 @@ function LeaderboardPage() {
                           className="w-full h-full object-cover"
                         />
                       </div>
-                      <p className="font-bold text-sm sm:text-base line-clamp-1">{second.student.name}</p>
+                      <p className="font-bold text-sm sm:text-base line-clamp-1">
+                        {second.student.name}
+                      </p>
                       <p className="text-xs text-muted-foreground">{second.student.division}</p>
                       <div className="flex items-center gap-1.5 mt-1.5 bg-slate-100 dark:bg-slate-800 px-3 py-0.5 rounded-full border border-slate-200 dark:border-slate-700">
                         <Diamond className="h-3.5 w-3.5 text-slate-500" />
-                        <span className="text-xs font-extrabold text-slate-700 dark:text-slate-200">{second.points} pts</span>
+                        <span className="text-xs font-extrabold text-slate-700 dark:text-slate-200">
+                          {second.points} pts
+                        </span>
                       </div>
                     </div>
                     <div className="w-full h-32 bg-slate-200 dark:bg-slate-700 rounded-t-2xl flex items-start justify-center pt-3 border-t border-slate-300 dark:border-slate-600">
                       <div className="flex flex-col items-center">
                         <Medal className="h-6 w-6 text-slate-700 dark:text-slate-200" />
-                        <span className="font-display text-2xl font-extrabold text-slate-700 dark:text-slate-200 mt-0.5">2nd</span>
+                        <span className="font-display text-2xl font-extrabold text-slate-700 dark:text-slate-200 mt-0.5">
+                          2nd
+                        </span>
                       </div>
                     </div>
                   </div>
@@ -219,17 +259,23 @@ function LeaderboardPage() {
                           className="w-full h-full object-cover"
                         />
                       </div>
-                      <p className="font-extrabold text-base sm:text-lg text-foreground line-clamp-1">{first.student.name}</p>
+                      <p className="font-extrabold text-base sm:text-lg text-foreground line-clamp-1">
+                        {first.student.name}
+                      </p>
                       <p className="text-xs text-muted-foreground">{first.student.division}</p>
                       <div className="flex items-center gap-1.5 mt-1.5 bg-primary/10 px-3 py-0.5 rounded-full border border-primary/20">
                         <Sparkle className="h-4 w-4 text-primary" />
-                        <span className="text-sm font-extrabold text-primary">{first.points} pts</span>
+                        <span className="text-sm font-extrabold text-primary">
+                          {first.points} pts
+                        </span>
                       </div>
                     </div>
                     <div className="w-full h-44 bg-primary rounded-t-2xl flex items-start justify-center pt-3 border-t border-primary/80 shadow-md">
                       <div className="flex flex-col items-center">
                         <Crown className="h-8 w-8 text-primary-foreground" />
-                        <span className="font-display text-3xl font-extrabold text-primary-foreground mt-0.5">1st</span>
+                        <span className="font-display text-3xl font-extrabold text-primary-foreground mt-0.5">
+                          1st
+                        </span>
                       </div>
                     </div>
                   </div>
@@ -248,17 +294,23 @@ function LeaderboardPage() {
                           className="w-full h-full object-cover"
                         />
                       </div>
-                      <p className="font-bold text-sm sm:text-base line-clamp-1">{third.student.name}</p>
+                      <p className="font-bold text-sm sm:text-base line-clamp-1">
+                        {third.student.name}
+                      </p>
                       <p className="text-xs text-muted-foreground">{third.student.division}</p>
                       <div className="flex items-center gap-1.5 mt-1.5 bg-slate-100 dark:bg-slate-800 px-3 py-0.5 rounded-full border border-slate-200 dark:border-slate-700">
                         <Diamond className="h-3.5 w-3.5 text-slate-500" />
-                        <span className="text-xs font-extrabold text-slate-700 dark:text-slate-300">{third.points} pts</span>
+                        <span className="text-xs font-extrabold text-slate-700 dark:text-slate-300">
+                          {third.points} pts
+                        </span>
                       </div>
                     </div>
                     <div className="w-full h-24 bg-slate-300 dark:bg-slate-600 rounded-t-2xl flex items-start justify-center pt-3 border-t border-slate-400 dark:border-slate-500">
                       <div className="flex flex-col items-center">
                         <Medal className="h-5 w-5 text-slate-800 dark:text-slate-100" />
-                        <span className="font-display text-2xl font-extrabold text-slate-800 dark:text-slate-100 mt-0.5">3rd</span>
+                        <span className="font-display text-2xl font-extrabold text-slate-800 dark:text-slate-100 mt-0.5">
+                          3rd
+                        </span>
                       </div>
                     </div>
                   </div>
@@ -275,9 +327,14 @@ function LeaderboardPage() {
               <>
                 <div className="divide-y divide-border/40">
                   {paginatedLeaderboard.map((item) => (
-                    <div key={item.student.id} className="py-4 flex items-center justify-between gap-4 hover:bg-secondary/30 px-4 rounded-xl transition-colors">
+                    <div
+                      key={item.student.id}
+                      className="py-4 flex items-center justify-between gap-4 hover:bg-secondary/30 px-4 rounded-xl transition-colors"
+                    >
                       <div className="flex items-center gap-4 min-w-0">
-                        <span className={`w-8 text-center font-display text-lg font-bold shrink-0 ${item.rank === 1 ? "text-primary font-black" : item.rank <= 3 ? "text-foreground font-bold" : "text-muted-foreground"}`}>
+                        <span
+                          className={`w-8 text-center font-display text-lg font-bold shrink-0 ${item.rank === 1 ? "text-primary font-black" : item.rank <= 3 ? "text-foreground font-bold" : "text-muted-foreground"}`}
+                        >
                           #{item.rank}
                         </span>
                         <div className="w-10 h-10 rounded-full overflow-hidden border border-border shrink-0 bg-slate-900 relative">
@@ -291,18 +348,27 @@ function LeaderboardPage() {
                         </div>
                         <div className="min-w-0">
                           <p className="font-bold text-foreground truncate">{item.student.name}</p>
-                          <p className="text-xs text-muted-foreground">{item.student.division} {item.student.section ? `• Sec ${item.student.section}` : ""}</p>
+                          <p className="text-xs text-muted-foreground">
+                            {item.student.division}{" "}
+                            {item.student.section ? `• Sec ${item.student.section}` : ""}
+                          </p>
                         </div>
                       </div>
 
                       <div className="flex items-center gap-6 shrink-0">
                         <div className="hidden sm:flex items-center gap-4 text-xs text-muted-foreground">
                           <span>{item.awardsCount} awards</span>
-                          {item.starsCount > 0 && <span className="text-primary font-semibold">{item.starsCount} Stars</span>}
+                          {item.starsCount > 0 && (
+                            <span className="text-primary font-semibold">
+                              {item.starsCount} Stars
+                            </span>
+                          )}
                         </div>
                         <div className="flex items-center gap-1.5 bg-primary/10 px-3.5 py-1.5 rounded-full border border-primary/20">
                           <Diamond className="h-3.5 w-3.5 text-primary" />
-                          <span className="text-sm font-extrabold text-primary">{item.points} pts</span>
+                          <span className="text-sm font-extrabold text-primary">
+                            {item.points} pts
+                          </span>
                         </div>
                       </div>
                     </div>
@@ -321,7 +387,9 @@ function LeaderboardPage() {
                 />
               </>
             ) : (
-              <div className="text-center py-16 text-muted-foreground">No leaderboard entries found.</div>
+              <div className="text-center py-16 text-muted-foreground">
+                No leaderboard entries found.
+              </div>
             )}
           </div>
         </div>
@@ -345,7 +413,8 @@ function LeaderboardPage() {
               How Award Points Work
             </h2>
             <p className="text-xs text-muted-foreground mt-1 mb-6">
-              Points are awarded automatically based on competition prizes and monthly honors to calculate student rankings on the Hall of Fame Leaderboard.
+              Points are awarded automatically based on competition prizes and monthly honors to
+              calculate student rankings on the Hall of Fame Leaderboard.
             </p>
 
             <div className="space-y-3 mb-6">
@@ -354,7 +423,9 @@ function LeaderboardPage() {
                   <span className="text-xl">🌟</span>
                   <div>
                     <p className="font-extrabold text-sm text-foreground">Star of the Month</p>
-                    <p className="text-xs text-muted-foreground">Crown honor for monthly division spotlight</p>
+                    <p className="text-xs text-muted-foreground">
+                      Crown honor for monthly division spotlight
+                    </p>
                   </div>
                 </div>
                 <span className="font-display font-extrabold text-primary text-base">50 pts</span>
@@ -375,39 +446,52 @@ function LeaderboardPage() {
                 <div className="flex items-center gap-3">
                   <span className="text-xl">🥈</span>
                   <div>
-                    <p className="font-extrabold text-sm text-foreground">2nd Prize / Silver Medal</p>
+                    <p className="font-extrabold text-sm text-foreground">
+                      2nd Prize / Silver Medal
+                    </p>
                     <p className="text-xs text-muted-foreground">Runner up honor</p>
                   </div>
                 </div>
-                <span className="font-display font-extrabold text-slate-700 dark:text-slate-300 text-base">75 pts</span>
+                <span className="font-display font-extrabold text-slate-700 dark:text-slate-300 text-base">
+                  75 pts
+                </span>
               </div>
 
               <div className="flex items-center justify-between p-3 rounded-2xl bg-secondary/50 border border-border">
                 <div className="flex items-center gap-3">
                   <span className="text-xl">🥉</span>
                   <div>
-                    <p className="font-extrabold text-sm text-foreground">3rd Prize / Bronze Medal</p>
+                    <p className="font-extrabold text-sm text-foreground">
+                      3rd Prize / Bronze Medal
+                    </p>
                     <p className="text-xs text-muted-foreground">Third place position</p>
                   </div>
                 </div>
-                <span className="font-display font-extrabold text-slate-600 dark:text-slate-400 text-base">50 pts</span>
+                <span className="font-display font-extrabold text-slate-600 dark:text-slate-400 text-base">
+                  50 pts
+                </span>
               </div>
 
               <div className="flex items-center justify-between p-3 rounded-2xl bg-secondary/50 border border-border">
                 <div className="flex items-center gap-3">
                   <span className="text-xl">⭐</span>
                   <div>
-                    <p className="font-extrabold text-sm text-foreground">Special / Honourable Mention</p>
+                    <p className="font-extrabold text-sm text-foreground">
+                      Special / Honourable Mention
+                    </p>
                     <p className="text-xs text-muted-foreground">Commendation recognition</p>
                   </div>
                 </div>
-                <span className="font-display font-extrabold text-primary/80 text-base">25 pts</span>
+                <span className="font-display font-extrabold text-primary/80 text-base">
+                  25 pts
+                </span>
               </div>
             </div>
 
             <div className="p-3.5 rounded-2xl bg-secondary/60 border border-border text-xs text-muted-foreground">
               <p className="font-bold text-foreground mb-0.5">📊 Tied Rankings Rule:</p>
-              Students who achieve identical point totals share the exact same rank position on the Leaderboard.
+              Students who achieve identical point totals share the exact same rank position on the
+              Leaderboard.
             </div>
 
             <div className="mt-6 flex justify-end">

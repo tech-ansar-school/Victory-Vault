@@ -7,7 +7,9 @@ import { Label } from "@/components/ui/label";
 
 export const Route = createFileRoute("/login")({
   beforeLoad: async () => {
-    const { data: { session } } = await supabase.auth.getSession();
+    const {
+      data: { session },
+    } = await supabase.auth.getSession();
     if (session) {
       throw redirect({
         to: "/admin",
@@ -27,7 +29,9 @@ function LoginScreen() {
 
   // Auto-redirect if auth state changes to signed-in
   useEffect(() => {
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange(async (event, session) => {
       if (session?.user && (event === "SIGNED_IN" || event === "INITIAL_SESSION")) {
         await router.invalidate();
         navigate({ to: "/admin" });
@@ -71,21 +75,35 @@ function LoginScreen() {
       <div className="w-full max-w-sm p-8 bg-card rounded-2xl border border-border shadow-sm">
         <div className="text-center mb-8">
           <h1 className="font-display text-3xl">Admin Login</h1>
-          <p className="text-sm text-muted-foreground mt-2">Enter your credentials to access the console</p>
+          <p className="text-sm text-muted-foreground mt-2">
+            Enter your credentials to access the console
+          </p>
         </div>
-        
+
         <form onSubmit={handleLogin} className="space-y-4">
           <div className="space-y-2 text-left">
             <Label htmlFor="email">Email</Label>
-            <Input id="email" type="email" value={email} onChange={e => setEmail(e.target.value)} required />
+            <Input
+              id="email"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+            />
           </div>
           <div className="space-y-2 text-left">
             <Label htmlFor="password">Password</Label>
-            <Input id="password" type="password" value={password} onChange={e => setPassword(e.target.value)} required />
+            <Input
+              id="password"
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+            />
           </div>
-          
+
           {error && <p className="text-sm text-destructive">{error}</p>}
-          
+
           <Button type="submit" className="w-full" disabled={loading}>
             {loading ? "Signing in..." : "Sign in"}
           </Button>

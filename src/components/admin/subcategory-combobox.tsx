@@ -10,11 +10,7 @@ import {
   CommandItem,
   CommandList,
 } from "@/components/ui/command";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
 export function SubcategoryCombobox({
   value,
@@ -44,7 +40,11 @@ export function SubcategoryCombobox({
           <CaretUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-full p-0" align="start" style={{ width: "var(--radix-popover-trigger-width)" }}>
+      <PopoverContent
+        className="w-full p-0"
+        align="start"
+        style={{ width: "var(--radix-popover-trigger-width)" }}
+      >
         <Command>
           <CommandInput
             placeholder="Search or type sub-category..."
@@ -82,7 +82,7 @@ export function SubcategoryCombobox({
                   <Check
                     className={cn(
                       "mr-2 h-4 w-4",
-                      value.toLowerCase() === opt.toLowerCase() ? "opacity-100" : "opacity-0"
+                      value.toLowerCase() === opt.toLowerCase() ? "opacity-100" : "opacity-0",
                     )}
                   />
                   {opt}

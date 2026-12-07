@@ -1,13 +1,14 @@
 import { initializeApp } from "firebase/app";
-import { getStorage } from "firebase/storage";
+import { getStorage, type FirebaseStorage } from "firebase/storage";
 
-// We are using a minimal config based on your bucket and project ID.
-// Note: If you ever enable Firebase Auth or strict Storage Rules, 
-// you will need the full config including 'apiKey'.
-const firebaseConfig = {
-  projectId: "cda-scholarship",
-  storageBucket: "cda-scholarship.firebasestorage.app",
-};
+// Firebase is used only for image storage. Set these in .env.local
+// (see .env.example). When they are missing, image uploads fall back to
+// saving an optimized copy of the image directly in the database.
+const projectId = import.meta.env.VITE_FIREBASE_PROJECT_ID;
+const storageBucket = import.meta.env.VITE_FIREBASE_STORAGE_BUCKET;
+const apiKey = import.meta.env.VITE_FIREBASE_API_KEY;
 
-export const app = initializeApp(firebaseConfig);
-export const storage = getStorage(app);
+export const storage: FirebaseStorage | null =
+  projectId && storageBucket
+    ? getStorage(initializeApp({ projectId, storageBucket, ...(apiKey ? { apiKey } : {}) }))
+    : null;

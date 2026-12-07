@@ -76,12 +76,12 @@ export function AdminShell() {
   if (isAuthorized) {
     visibleItems.push(
       { to: "/admin/users", label: "Users", icon: Users },
-      { to: "/admin/logs", label: "Logs", icon: ClockCounterClockwise }
+      { to: "/admin/logs", label: "Logs", icon: ClockCounterClockwise },
     );
   }
 
   const currentItem = visibleItems.find((it) =>
-    it.exact ? path === it.to : path.startsWith(it.to)
+    it.exact ? path === it.to : path.startsWith(it.to),
   );
   const pageTitle = currentItem ? currentItem.label : "Console";
 
@@ -193,9 +193,7 @@ export function AdminShell() {
           desktopCollapsed ? "w-0 overflow-hidden border-r-0" : "w-64"
         }`}
       >
-        <div className="w-64 h-full flex flex-col">
-          {renderSidebarContent(false)}
-        </div>
+        <div className="w-64 h-full flex flex-col">{renderSidebarContent(false)}</div>
       </aside>
 
       {/* Main Content Area */}

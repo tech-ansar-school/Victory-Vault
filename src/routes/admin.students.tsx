@@ -3,13 +3,23 @@ import { useMemo, useState } from "react";
 import { MagnifyingGlass, PencilSimple, Trash, Plus } from "@phosphor-icons/react";
 import { useStore, studentActions, type Student, DIVISIONS, type Division } from "@/lib/store";
 import {
-  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
-  Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger,
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
 } from "@/components/ui/dialog";
 import { DeleteConfirmDialog } from "@/components/admin/delete-confirm-dialog";
 import { usePagination } from "@/hooks/use-pagination";
@@ -36,7 +46,13 @@ function StudentsAdmin() {
 
   const filtered = useMemo(() => {
     const q = searchQuery.toLowerCase();
-    return students.filter(s => !q || s.name.toLowerCase().includes(q) || s.division.toLowerCase().includes(q) || s.section.toLowerCase().includes(q));
+    return students.filter(
+      (s) =>
+        !q ||
+        s.name.toLowerCase().includes(q) ||
+        s.division.toLowerCase().includes(q) ||
+        s.section.toLowerCase().includes(q),
+    );
   }, [students, searchQuery]);
 
   const {
@@ -82,9 +98,11 @@ function StudentsAdmin() {
       <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-6 sm:mb-8 gap-4">
         <div>
           <h1 className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold">Students</h1>
-          <p className="mt-1 sm:mt-2 text-xs sm:text-sm text-muted-foreground">Manage centralized student directory and view aggregate awards.</p>
+          <p className="mt-1 sm:mt-2 text-xs sm:text-sm text-muted-foreground">
+            Manage centralized student directory and view aggregate awards.
+          </p>
         </div>
-        
+
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
             <Button onClick={startCreate}>
@@ -98,7 +116,11 @@ function StudentsAdmin() {
             <div className="space-y-4 py-4">
               <div className="space-y-1.5">
                 <Label>Student Name</Label>
-                <Input value={draft.name} onChange={e => setDraft({...draft, name: e.target.value})} placeholder="e.g. Mohamed" />
+                <Input
+                  value={draft.name}
+                  onChange={(e) => setDraft({ ...draft, name: e.target.value })}
+                  placeholder="e.g. Mohamed"
+                />
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-1.5">
@@ -108,17 +130,27 @@ function StudentsAdmin() {
                     onChange={(e) => setDraft({ ...draft, division: e.target.value as Division })}
                     className="w-full h-9 rounded-md border border-input bg-transparent px-3 text-sm"
                   >
-                    {DIVISIONS.map((d) => <option key={d} value={d}>{d}</option>)}
+                    {DIVISIONS.map((d) => (
+                      <option key={d} value={d}>
+                        {d}
+                      </option>
+                    ))}
                   </select>
                 </div>
                 <div className="space-y-1.5">
                   <Label>Section (Optional)</Label>
-                  <Input value={draft.section} onChange={e => setDraft({...draft, section: e.target.value})} placeholder="e.g. A, B, C" />
+                  <Input
+                    value={draft.section}
+                    onChange={(e) => setDraft({ ...draft, section: e.target.value })}
+                    placeholder="e.g. A, B, C"
+                  />
                 </div>
               </div>
             </div>
             <DialogFooter>
-              <Button variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
+              <Button variant="outline" onClick={() => setOpen(false)}>
+                Cancel
+              </Button>
               <Button onClick={save}>{editing ? "Save changes" : "Create"}</Button>
             </DialogFooter>
           </DialogContent>
@@ -127,9 +159,9 @@ function StudentsAdmin() {
 
       <div className="relative mb-6 max-w-sm">
         <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-        <Input 
-          type="search" 
-          placeholder="Search students..." 
+        <Input
+          type="search"
+          placeholder="Search students..."
           value={searchQuery}
           onChange={(e) => handleSearchChange(e.target.value)}
           className="pl-9"
@@ -147,15 +179,17 @@ function StudentsAdmin() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {paginatedStudents.map(s => {
-              const awdCount = awards.filter(a => a.studentId === s.id).length;
-              const starCount = stars.filter(st => st.studentId === s.id).length;
+            {paginatedStudents.map((s) => {
+              const awdCount = awards.filter((a) => a.studentId === s.id).length;
+              const starCount = stars.filter((st) => st.studentId === s.id).length;
               const total = awdCount + starCount;
 
               return (
                 <TableRow key={s.id}>
                   <TableCell className="font-medium">{s.name}</TableCell>
-                  <TableCell className="text-muted-foreground">{s.division} {s.section && `- ${s.section}`}</TableCell>
+                  <TableCell className="text-muted-foreground">
+                    {s.division} {s.section && `- ${s.section}`}
+                  </TableCell>
                   <TableCell className="text-center">
                     <span className="inline-flex items-center justify-center bg-secondary text-secondary-foreground text-xs font-bold rounded-full h-6 min-w-6 px-2">
                       {total}
@@ -163,7 +197,13 @@ function StudentsAdmin() {
                   </TableCell>
                   <TableCell className="text-right">
                     <div className="flex justify-end gap-1">
-                      <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => startEdit(s)} title="Edit">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8"
+                        onClick={() => startEdit(s)}
+                        title="Edit"
+                      >
                         <PencilSimple className="h-4 w-4" />
                       </Button>
                       <Button
@@ -209,7 +249,9 @@ function StudentsAdmin() {
         description={
           studentToDelete ? (
             <>
-              Delete student <strong className="text-foreground">{studentToDelete.name}</strong> ({studentToDelete.division}{studentToDelete.section ? ` - ${studentToDelete.section}` : ""})?
+              Delete student <strong className="text-foreground">{studentToDelete.name}</strong> (
+              {studentToDelete.division}
+              {studentToDelete.section ? ` - ${studentToDelete.section}` : ""})?
             </>
           ) : null
         }

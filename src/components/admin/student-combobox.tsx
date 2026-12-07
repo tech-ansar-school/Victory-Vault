@@ -10,11 +10,7 @@ import {
   CommandItem,
   CommandList,
 } from "@/components/ui/command";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useStore, Student } from "@/lib/store";
 
 export function StudentCombobox({
@@ -43,10 +39,14 @@ export function StudentCombobox({
           <CaretUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-full p-0" align="start" style={{ width: "var(--radix-popover-trigger-width)" }}>
+      <PopoverContent
+        className="w-full p-0"
+        align="start"
+        style={{ width: "var(--radix-popover-trigger-width)" }}
+      >
         <Command>
-          <CommandInput 
-            placeholder="Search students..." 
+          <CommandInput
+            placeholder="Search students..."
             value={search}
             onValueChange={(val) => {
               setSearch(val);
@@ -56,9 +56,9 @@ export function StudentCombobox({
           <CommandList>
             <CommandEmpty className="p-2 text-sm text-center">
               <span className="text-muted-foreground block mb-2">No student found.</span>
-              <Button 
-                variant="secondary" 
-                size="sm" 
+              <Button
+                variant="secondary"
+                size="sm"
                 className="w-full"
                 onClick={() => {
                   onChange(search);
@@ -75,18 +75,22 @@ export function StudentCombobox({
                   value={student.name}
                   onSelect={() => {
                     onChange(student.name);
-                    onSelectStudent(student);
+                    onSelectStudent?.(student);
                     setOpen(false);
                   }}
                 >
                   <Check
                     className={cn(
                       "mr-2 h-4 w-4",
-                      value.toLowerCase() === student.name.toLowerCase() ? "opacity-100" : "opacity-0"
+                      value.toLowerCase() === student.name.toLowerCase()
+                        ? "opacity-100"
+                        : "opacity-0",
                     )}
                   />
                   {student.name}
-                  <span className="ml-auto text-xs text-muted-foreground">{student.division} {student.section && `- ${student.section}`}</span>
+                  <span className="ml-auto text-xs text-muted-foreground">
+                    {student.division} {student.section && `- ${student.section}`}
+                  </span>
                 </CommandItem>
               ))}
             </CommandGroup>

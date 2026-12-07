@@ -3,12 +3,18 @@ import { useMemo, useState } from "react";
 import { BookOpen, DownloadSimple, Plus, FileText, ArrowRight } from "@phosphor-icons/react";
 import { useStore, paperActions, SUBJECTS, readFileAsDataUrl, useIsLoading } from "@/lib/store";
 import { RowSkeletonStack } from "@/components/ui/skeleton";
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RichTextEditor, RichTextRenderer } from "@/components/ui/rich-text-editor";
-import { sendMail } from "@/lib/utils";
 import { toast } from "sonner";
 import { usePagination } from "@/hooks/use-pagination";
 import { PaginationControls } from "@/components/ui/pagination-controls";
@@ -27,9 +33,15 @@ function ResearchPage() {
   const papers = useStore((s) => s.papers);
   const loading = useIsLoading();
   const approved = useMemo(() => papers.filter((p) => p.status === "approved"), [papers]);
-  const subjects = useMemo(() => ["All", ...Array.from(new Set(approved.map((p) => p.subject)))], [approved]);
+  const subjects = useMemo(
+    () => ["All", ...Array.from(new Set(approved.map((p) => p.subject)))],
+    [approved],
+  );
   const [subject, setSubject] = useState<string>("All");
-  const filtered = useMemo(() => approved.filter((p) => subject === "All" || p.subject === subject), [subject, approved]);
+  const filtered = useMemo(
+    () => approved.filter((p) => subject === "All" || p.subject === subject),
+    [subject, approved],
+  );
 
   const {
     currentPage,
@@ -50,7 +62,14 @@ function ResearchPage() {
   };
 
   const [open, setOpen] = useState(false);
-  const [draft, setDraft] = useState({ title: "", author: "", authorEmail: "", subject: "Mathematics", abstract: "", fileUrl: "" });
+  const [draft, setDraft] = useState({
+    title: "",
+    author: "",
+    authorEmail: "",
+    subject: "Mathematics",
+    abstract: "",
+    fileUrl: "",
+  });
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   async function handleUpload() {
@@ -72,15 +91,16 @@ function ResearchPage() {
         date: new Date().toISOString().slice(0, 10),
       });
 
-      await sendMail({
-        to: draft.authorEmail,
-        subject: "Research Upload Successful",
-        body: `Dear ${draft.author},\n\nYour research paper "${draft.title}" has been successfully uploaded and is pending review.\nWe will notify you once the status is updated.`,
-      });
-
-      toast.success("Research uploaded successfully. You will be notified via email upon review.");
+      toast.success("Research submitted successfully. It will appear once an admin approves it.");
       setOpen(false);
-      setDraft({ title: "", author: "", authorEmail: "", subject: "Mathematics", abstract: "", fileUrl: "" });
+      setDraft({
+        title: "",
+        author: "",
+        authorEmail: "",
+        subject: "Mathematics",
+        abstract: "",
+        fileUrl: "",
+      });
     } catch (err) {
       toast.error("Failed to upload research.");
       console.error(err);
@@ -98,7 +118,8 @@ function ResearchPage() {
             Research Library
           </h1>
           <p className="mt-3 text-sm sm:text-base text-muted-foreground leading-relaxed">
-            Faculty research publications, peer-reviewed articles, and open research papers across all divisions.
+            Faculty research publications, peer-reviewed articles, and open research papers across
+            all divisions.
           </p>
         </div>
 
@@ -110,21 +131,39 @@ function ResearchPage() {
           </DialogTrigger>
           <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
-              <DialogTitle className="font-display text-2xl font-bold">Upload Research Submission</DialogTitle>
+              <DialogTitle className="font-display text-2xl font-bold">
+                Upload Research Submission
+              </DialogTitle>
             </DialogHeader>
             <div className="space-y-4 pt-2">
               <div className="space-y-1.5">
                 <Label className="font-bold">Paper Title</Label>
-                <Input value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} placeholder="Enter paper title" className="rounded-xl" />
+                <Input
+                  value={draft.title}
+                  onChange={(e) => setDraft({ ...draft, title: e.target.value })}
+                  placeholder="Enter paper title"
+                  className="rounded-xl"
+                />
               </div>
               <div className="grid sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
                   <Label className="font-bold">Author Name</Label>
-                  <Input value={draft.author} onChange={(e) => setDraft({ ...draft, author: e.target.value })} placeholder="Full name e.g. Dr. Sunita Iyer" className="rounded-xl" />
+                  <Input
+                    value={draft.author}
+                    onChange={(e) => setDraft({ ...draft, author: e.target.value })}
+                    placeholder="Full name e.g. Dr. Sunita Iyer"
+                    className="rounded-xl"
+                  />
                 </div>
                 <div className="space-y-1.5">
                   <Label className="font-bold">Author Email</Label>
-                  <Input type="email" value={draft.authorEmail} onChange={(e) => setDraft({ ...draft, authorEmail: e.target.value })} placeholder="For approval notifications" className="rounded-xl" />
+                  <Input
+                    type="email"
+                    value={draft.authorEmail}
+                    onChange={(e) => setDraft({ ...draft, authorEmail: e.target.value })}
+                    placeholder="For approval notifications"
+                    className="rounded-xl"
+                  />
                 </div>
               </div>
               <div className="space-y-1.5">
@@ -134,7 +173,11 @@ function ResearchPage() {
                   onChange={(e) => setDraft({ ...draft, subject: e.target.value })}
                   className="w-full h-10 rounded-xl border border-input bg-background px-3 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-primary/50"
                 >
-                  {SUBJECTS.map((s) => <option key={s} value={s}>{s}</option>)}
+                  {SUBJECTS.map((s) => (
+                    <option key={s} value={s}>
+                      {s}
+                    </option>
+                  ))}
                 </select>
               </div>
 
@@ -142,7 +185,9 @@ function ResearchPage() {
               <div className="space-y-1.5">
                 <Label className="font-bold flex items-center justify-between">
                   <span>Abstract & Research Description (Rich Text)</span>
-                  <span className="text-xs font-normal text-muted-foreground">Markdown formatting supported</span>
+                  <span className="text-xs font-normal text-muted-foreground">
+                    Markdown formatting supported
+                  </span>
                 </Label>
                 <RichTextEditor
                   value={draft.abstract}
@@ -172,8 +217,18 @@ function ResearchPage() {
               </div>
             </div>
             <DialogFooter className="pt-4 border-t border-border mt-4">
-              <Button variant="outline" onClick={() => setOpen(false)} className="rounded-xl font-semibold">Cancel</Button>
-              <Button onClick={handleUpload} disabled={isSubmitting} className="rounded-xl font-bold px-6">
+              <Button
+                variant="outline"
+                onClick={() => setOpen(false)}
+                className="rounded-xl font-semibold"
+              >
+                Cancel
+              </Button>
+              <Button
+                onClick={handleUpload}
+                disabled={isSubmitting}
+                className="rounded-xl font-bold px-6"
+              >
                 {isSubmitting ? "Uploading..." : "Submit for Review"}
               </Button>
             </DialogFooter>
@@ -213,14 +268,16 @@ function ResearchPage() {
                   <span className="px-3 py-1 rounded-full bg-secondary text-secondary-foreground font-bold">
                     {p.subject}
                   </span>
-                  <span>{new Date(p.date).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</span>
+                  <span>
+                    {new Date(p.date).toLocaleDateString("en-GB", {
+                      day: "numeric",
+                      month: "short",
+                      year: "numeric",
+                    })}
+                  </span>
                 </div>
 
-                <Link
-                  to="/research/$paperId"
-                  params={{ paperId: p.id }}
-                  className="group block"
-                >
+                <Link to="/research/$paperId" params={{ paperId: p.id }} className="group block">
                   <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-foreground group-hover:text-primary transition-colors">
                     {p.title}
                   </h2>
@@ -261,8 +318,12 @@ function ResearchPage() {
             {filtered.length === 0 && (
               <div className="text-center py-16 bg-card border border-border rounded-2xl p-6 max-w-lg mx-auto">
                 <BookOpen className="h-10 w-10 text-muted-foreground mx-auto mb-3" />
-                <h3 className="font-display text-xl font-bold text-foreground">No Research Papers Found</h3>
-                <p className="text-xs text-muted-foreground mt-1.5">No published research papers match the selected subject category.</p>
+                <h3 className="font-display text-xl font-bold text-foreground">
+                  No Research Papers Found
+                </h3>
+                <p className="text-xs text-muted-foreground mt-1.5">
+                  No published research papers match the selected subject category.
+                </p>
               </div>
             )}
 

@@ -92,7 +92,8 @@ function StarOfMonthPage() {
     resetPage();
   };
 
-  const activeFiltersCount = (division !== "All" ? 1 : 0) + (selectedMonth !== "All" ? 1 : 0) + (searchQuery ? 1 : 0);
+  const activeFiltersCount =
+    (division !== "All" ? 1 : 0) + (selectedMonth !== "All" ? 1 : 0) + (searchQuery ? 1 : 0);
 
   return (
     <div className="min-h-screen bg-background pb-6">
@@ -136,7 +137,9 @@ function StarOfMonthPage() {
           >
             <option value="All">All Divisions</option>
             {DIVISIONS.map((d) => (
-              <option key={d} value={d}>{d}</option>
+              <option key={d} value={d}>
+                {d}
+              </option>
             ))}
           </select>
 
@@ -148,12 +151,19 @@ function StarOfMonthPage() {
           >
             <option value="All">All Months</option>
             {months.map((m) => (
-              <option key={m} value={m}>{m}</option>
+              <option key={m} value={m}>
+                {m}
+              </option>
             ))}
           </select>
 
           {activeFiltersCount > 0 && (
-            <Button variant="ghost" size="sm" onClick={resetFilters} className="text-xs text-muted-foreground hover:text-foreground px-2">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={resetFilters}
+              className="text-xs text-muted-foreground hover:text-foreground px-2"
+            >
               <X className="h-3.5 w-3.5" />
             </Button>
           )}
@@ -162,7 +172,8 @@ function StarOfMonthPage() {
         {/* Results Count */}
         <div className="flex items-center justify-between mb-4">
           <p className="text-xs sm:text-sm font-semibold text-muted-foreground">
-            Showing <span className="text-foreground font-bold">{filteredStars.length}</span> {filteredStars.length === 1 ? "Star spotlight" : "Star spotlights"}
+            Showing <span className="text-foreground font-bold">{filteredStars.length}</span>{" "}
+            {filteredStars.length === 1 ? "Star spotlight" : "Star spotlights"}
           </p>
         </div>
 
@@ -231,7 +242,9 @@ function StarOfMonthPage() {
           <div className="text-center py-16 bg-card border border-border rounded-[14px] p-6 max-w-lg mx-auto">
             <Sparkle className="h-10 w-10 text-muted-foreground mx-auto mb-3" />
             <h3 className="font-display text-xl font-bold text-foreground">No stars found</h3>
-            <p className="text-xs text-muted-foreground mt-1.5">No student stars match your current filter settings.</p>
+            <p className="text-xs text-muted-foreground mt-1.5">
+              No student stars match your current filter settings.
+            </p>
             <Button onClick={resetFilters} className="mt-4 rounded-xl font-bold">
               Reset Filters
             </Button>

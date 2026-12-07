@@ -1,12 +1,7 @@
 import { cn } from "@/lib/utils";
 
 export function Skeleton({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
-  return (
-    <div
-      className={cn("animate-pulse rounded-md bg-muted", className)}
-      {...props}
-    />
-  );
+  return <div className={cn("animate-pulse rounded-md bg-muted", className)} {...props} />;
 }
 
 /** A card-shaped skeleton that matches the award/star card layout */
@@ -47,7 +42,9 @@ export function RowSkeleton() {
 export function CardSkeletonGrid({ count = 8 }: { count?: number }) {
   return (
     <div className="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-      {Array.from({ length: count }).map((_, i) => <CardSkeleton key={i} />)}
+      {Array.from({ length: count }).map((_, i) => (
+        <CardSkeleton key={i} />
+      ))}
     </div>
   );
 }
@@ -56,20 +53,37 @@ export function CardSkeletonGrid({ count = 8 }: { count?: number }) {
 export function RowSkeletonStack({ count = 4 }: { count?: number }) {
   return (
     <div className="space-y-5">
-      {Array.from({ length: count }).map((_, i) => <RowSkeleton key={i} />)}
+      {Array.from({ length: count }).map((_, i) => (
+        <RowSkeleton key={i} />
+      ))}
     </div>
   );
 }
 
 /** Admin table row skeleton */
-export function TableRowSkeleton({ cols = 6 }: { cols?: number }) {
+export function TableRowSkeleton({
+  cols,
+  columns,
+  rows = 1,
+}: {
+  cols?: number;
+  columns?: number;
+  rows?: number;
+}) {
+  const count = columns ?? cols ?? 6;
   return (
-    <tr className="border-b border-border">
-      {Array.from({ length: cols }).map((_, i) => (
-        <td key={i} className="p-4">
-          <Skeleton className={`h-4 ${i === 0 ? "w-10 h-10 rounded-full" : i === cols - 1 ? "w-12 ml-auto" : "w-full max-w-[120px]"}`} />
-        </td>
+    <>
+      {Array.from({ length: rows }).map((_, r) => (
+        <tr key={r} className="border-b border-border">
+          {Array.from({ length: count }).map((_, i) => (
+            <td key={i} className="p-4">
+              <Skeleton
+                className={`h-4 ${i === 0 ? "w-10 h-10 rounded-full" : i === count - 1 ? "w-12 ml-auto" : "w-full max-w-[120px]"}`}
+              />
+            </td>
+          ))}
+        </tr>
       ))}
-    </tr>
+    </>
   );
 }

@@ -10,11 +10,7 @@ import {
   CommandItem,
   CommandList,
 } from "@/components/ui/command";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useStore, type AwardName } from "@/lib/store";
 
 export function AwardNameCombobox({
@@ -43,10 +39,14 @@ export function AwardNameCombobox({
           <CaretUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-full p-0" align="start" style={{ width: "var(--radix-popover-trigger-width)" }}>
+      <PopoverContent
+        className="w-full p-0"
+        align="start"
+        style={{ width: "var(--radix-popover-trigger-width)" }}
+      >
         <Command>
-          <CommandInput 
-            placeholder="Search award names..." 
+          <CommandInput
+            placeholder="Search award names..."
             value={search}
             onValueChange={(val) => {
               setSearch(val);
@@ -56,9 +56,9 @@ export function AwardNameCombobox({
           <CommandList>
             <CommandEmpty className="p-2 text-sm text-center">
               <span className="text-muted-foreground block mb-2">No award name found.</span>
-              <Button 
-                variant="secondary" 
-                size="sm" 
+              <Button
+                variant="secondary"
+                size="sm"
                 className="w-full"
                 onClick={() => {
                   onChange(search);
@@ -82,7 +82,7 @@ export function AwardNameCombobox({
                   <Check
                     className={cn(
                       "mr-2 h-4 w-4",
-                      value.toLowerCase() === awn.name.toLowerCase() ? "opacity-100" : "opacity-0"
+                      value.toLowerCase() === awn.name.toLowerCase() ? "opacity-100" : "opacity-0",
                     )}
                   />
                   {awn.name}

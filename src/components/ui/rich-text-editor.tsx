@@ -46,7 +46,7 @@ export function RichTextEditor({
       el.focus();
       el.setSelectionRange(
         start + prefix.length,
-        start + prefix.length + (selectedText ? selectedText.length : 4)
+        start + prefix.length + (selectedText ? selectedText.length : 4),
       );
     }, 0);
   }
@@ -66,7 +66,9 @@ export function RichTextEditor({
   }
 
   return (
-    <div className={`rounded-xl border border-border bg-card overflow-hidden flex flex-col ${className}`}>
+    <div
+      className={`rounded-xl border border-border bg-card overflow-hidden flex flex-col ${className}`}
+    >
       {/* Editor Header Toolbar */}
       <div className="flex items-center justify-between gap-2 border-b border-border bg-secondary/40 px-3 py-2 flex-wrap">
         <div className="flex items-center gap-1 flex-wrap">
@@ -187,7 +189,9 @@ export function RichTextEditor({
           {value.trim() ? (
             <RichTextRenderer content={value} />
           ) : (
-            <p className="text-sm text-muted-foreground italic">Nothing to preview yet. Switch back to Write mode to enter description.</p>
+            <p className="text-sm text-muted-foreground italic">
+              Nothing to preview yet. Switch back to Write mode to enter description.
+            </p>
           )}
         </div>
       )}
@@ -198,7 +202,13 @@ export function RichTextEditor({
 /**
  * RichTextRenderer converts Markdown-like syntax into clean HTML React elements.
  */
-export function RichTextRenderer({ content, className = "" }: { content: string; className?: string }) {
+export function RichTextRenderer({
+  content,
+  className = "",
+}: {
+  content: string;
+  className?: string;
+}) {
   if (!content) return null;
 
   const lines = content.split("\n");
@@ -210,23 +220,29 @@ export function RichTextRenderer({ content, className = "" }: { content: string;
     if (listItems.length === 0) return;
     if (isNumbered) {
       elements.push(
-        <ol key={`ol-${elements.length}`} className="list-decimal list-inside space-y-1.5 my-3 pl-2 text-foreground/90">
+        <ol
+          key={`ol-${elements.length}`}
+          className="list-decimal list-inside space-y-1.5 my-3 pl-2 text-foreground/90"
+        >
           {listItems.map((item, idx) => (
             <li key={idx} className="leading-relaxed">
               {formatInlineText(item)}
             </li>
           ))}
-        </ol>
+        </ol>,
       );
     } else {
       elements.push(
-        <ul key={`ul-${elements.length}`} className="list-disc list-inside space-y-1.5 my-3 pl-2 text-foreground/90">
+        <ul
+          key={`ul-${elements.length}`}
+          className="list-disc list-inside space-y-1.5 my-3 pl-2 text-foreground/90"
+        >
           {listItems.map((item, idx) => (
             <li key={idx} className="leading-relaxed">
               {formatInlineText(item)}
             </li>
           ))}
-        </ul>
+        </ul>,
       );
     }
     listItems = [];
@@ -263,25 +279,34 @@ export function RichTextRenderer({ content, className = "" }: { content: string;
     // Headings
     if (trimmed.startsWith("# ")) {
       elements.push(
-        <h1 key={`h1-${lineIdx}`} className="font-display text-2xl font-bold text-foreground mt-4 mb-2">
+        <h1
+          key={`h1-${lineIdx}`}
+          className="font-display text-2xl font-bold text-foreground mt-4 mb-2"
+        >
           {formatInlineText(trimmed.substring(2))}
-        </h1>
+        </h1>,
       );
       return;
     }
     if (trimmed.startsWith("## ")) {
       elements.push(
-        <h2 key={`h2-${lineIdx}`} className="font-display text-xl font-bold text-foreground mt-4 mb-2">
+        <h2
+          key={`h2-${lineIdx}`}
+          className="font-display text-xl font-bold text-foreground mt-4 mb-2"
+        >
           {formatInlineText(trimmed.substring(3))}
-        </h2>
+        </h2>,
       );
       return;
     }
     if (trimmed.startsWith("### ")) {
       elements.push(
-        <h3 key={`h3-${lineIdx}`} className="font-display text-lg font-bold text-foreground mt-3 mb-1.5">
+        <h3
+          key={`h3-${lineIdx}`}
+          className="font-display text-lg font-bold text-foreground mt-3 mb-1.5"
+        >
           {formatInlineText(trimmed.substring(4))}
-        </h3>
+        </h3>,
       );
       return;
     }
@@ -294,7 +319,7 @@ export function RichTextRenderer({ content, className = "" }: { content: string;
           className="border-l-4 border-primary bg-primary/5 pl-4 py-2 my-3 rounded-r-lg italic text-foreground/90"
         >
           {formatInlineText(trimmed.substring(2))}
-        </blockquote>
+        </blockquote>,
       );
       return;
     }
@@ -303,7 +328,7 @@ export function RichTextRenderer({ content, className = "" }: { content: string;
     elements.push(
       <p key={`p-${lineIdx}`} className="text-foreground/85 leading-relaxed my-2">
         {formatInlineText(line)}
-      </p>
+      </p>,
     );
   });
 
@@ -325,7 +350,7 @@ function formatInlineText(text: string): React.ReactNode {
       parts.push(
         <strong key={`b-${keyIdx++}`} className="font-bold text-foreground">
           {boldMatch[2]}
-        </strong>
+        </strong>,
       );
       remaining = boldMatch[3];
       continue;
@@ -338,7 +363,7 @@ function formatInlineText(text: string): React.ReactNode {
       parts.push(
         <em key={`i-${keyIdx++}`} className="italic">
           {italicMatch[2]}
-        </em>
+        </em>,
       );
       remaining = italicMatch[3];
       continue;
@@ -349,9 +374,12 @@ function formatInlineText(text: string): React.ReactNode {
     if (codeMatch) {
       if (codeMatch[1]) parts.push(codeMatch[1]);
       parts.push(
-        <code key={`c-${keyIdx++}`} className="px-1.5 py-0.5 rounded bg-secondary text-foreground text-xs font-mono">
+        <code
+          key={`c-${keyIdx++}`}
+          className="px-1.5 py-0.5 rounded bg-secondary text-foreground text-xs font-mono"
+        >
           {codeMatch[2]}
-        </code>
+        </code>,
       );
       remaining = codeMatch[3];
       continue;

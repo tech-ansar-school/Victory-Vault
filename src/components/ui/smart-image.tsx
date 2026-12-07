@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 
-interface SmartImageProps extends React.ImgHTMLAttributes<HTMLImageElement> {
+interface SmartImageProps extends Omit<React.ImgHTMLAttributes<HTMLImageElement>, "src"> {
   src?: string | null;
   alt: string;
   fallbackName?: string;
@@ -46,12 +46,9 @@ export function SmartImage({
   // Defer image loading until after the initial screen layout & text paint
   useEffect(() => {
     if (!deferLoad || canLoad) return;
-    
+
     if (typeof window !== "undefined" && "requestIdleCallback" in window) {
-      const handle = (window as any).requestIdleCallback(
-        () => setCanLoad(true),
-        { timeout: 100 }
-      );
+      const handle = (window as any).requestIdleCallback(() => setCanLoad(true), { timeout: 100 });
       return () => (window as any).cancelIdleCallback(handle);
     } else {
       const timer = setTimeout(() => setCanLoad(true), 30);
@@ -88,11 +85,7 @@ export function SmartImage({
   return (
     <div className={`relative overflow-hidden ${className}`}>
       {/* Background placeholder visible while image is deferred/loading */}
-      {!isLoaded && (
-        <div className="absolute inset-0 z-0">
-          {placeholder}
-        </div>
-      )}
+      {!isLoaded && <div className="absolute inset-0 z-0">{placeholder}</div>}
 
       {/* Image loads after first screen has mounted with low priority and async decoding */}
       {canLoad && (
@@ -119,4 +112,3 @@ export function SmartImage({
     </div>
   );
 }
-

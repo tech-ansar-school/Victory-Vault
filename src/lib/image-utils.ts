@@ -9,8 +9,14 @@ export async function compressImage(
   file: File,
   maxDimension = 2048,
   quality = 0.85,
-  onProgress?: (percent: number) => void
-): Promise<{ blob: Blob; width: number; height: number; originalSize: number; compressedSize: number }> {
+  onProgress?: (percent: number) => void,
+): Promise<{
+  blob: Blob;
+  width: number;
+  height: number;
+  originalSize: number;
+  compressedSize: number;
+}> {
   const originalSize = file.size;
 
   // Preserve SVGs and GIFs as-is
@@ -45,8 +51,14 @@ export async function compressImage(
 function compressWithCanvas(
   file: File,
   maxDimension: number,
-  quality: number
-): Promise<{ blob: Blob; width: number; height: number; originalSize: number; compressedSize: number }> {
+  quality: number,
+): Promise<{
+  blob: Blob;
+  width: number;
+  height: number;
+  originalSize: number;
+  compressedSize: number;
+}> {
   const originalSize = file.size;
   return new Promise((resolve) => {
     const objectUrl = URL.createObjectURL(file);
@@ -82,7 +94,13 @@ function compressWithCanvas(
       const ctx = canvas.getContext("2d");
       if (!ctx) {
         cleanup();
-        return resolve({ blob: file, width: img.width, height: img.height, originalSize, compressedSize: file.size });
+        return resolve({
+          blob: file,
+          width: img.width,
+          height: img.height,
+          originalSize,
+          compressedSize: file.size,
+        });
       }
 
       ctx.imageSmoothingEnabled = true;
@@ -105,7 +123,7 @@ function compressWithCanvas(
           }
         },
         "image/jpeg",
-        quality
+        quality,
       );
     };
 
@@ -117,4 +135,3 @@ function compressWithCanvas(
     img.src = objectUrl;
   });
 }
-

@@ -2,8 +2,16 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { Plus, PencilSimple, Trash, Tag, Stack, Warning } from "@phosphor-icons/react";
 import {
-  useStore, awardActions, studentActions, awardNameActions, DIVISIONS, PRIZES, AWARD_SECTIONS,
-  type Award, type Division, useIsLoading,
+  useStore,
+  awardActions,
+  studentActions,
+  awardNameActions,
+  DIVISIONS,
+  PRIZES,
+  AWARD_SECTIONS,
+  type Award,
+  type Division,
+  useIsLoading,
 } from "@/lib/store";
 import { TableRowSkeleton } from "@/components/ui/skeleton";
 import { SmartImage } from "@/components/ui/smart-image";
@@ -12,10 +20,20 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import {
-  Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger,
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
 } from "@/components/ui/dialog";
 import {
-  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
 } from "@/components/ui/table";
 import { ImageUpload } from "@/components/admin/image-upload";
 import { StudentCombobox } from "@/components/admin/student-combobox";
@@ -51,7 +69,8 @@ function emptyDraft(awardNameId: string, awardNameStr: string): DraftAward {
 
 function getPrizeGrade(prize: string) {
   const p = prize.toLowerCase();
-  if (p.includes("1st") || p.includes("gold") || p.includes("champion") || p.includes("winner")) return "gold";
+  if (p.includes("1st") || p.includes("gold") || p.includes("champion") || p.includes("winner"))
+    return "gold";
   if (p.includes("2nd") || p.includes("silver") || p.includes("runner")) return "silver";
   if (p.includes("3rd") || p.includes("bronze")) return "bronze";
   return "special";
@@ -64,7 +83,7 @@ function findDuplicatePrize(
   targetAwardNameStr: string,
   targetSectionLabel: string | undefined,
   targetSubcategory: string | undefined,
-  targetPrize: string
+  targetPrize: string,
 ): Award | undefined {
   const targetGrade = getPrizeGrade(targetPrize);
   if (targetGrade === "special") return undefined; // Special / Honourable mentions allow multiple
@@ -108,14 +127,16 @@ function AwardsAdmin() {
   const [validationError, setValidationError] = useState<string | null>(null);
 
   const defaultAwn = awardNames[0];
-  const [draft, setDraft] = useState<DraftAward>(emptyDraft(defaultAwn?.id ?? "", defaultAwn?.name ?? ""));
+  const [draft, setDraft] = useState<DraftAward>(
+    emptyDraft(defaultAwn?.id ?? "", defaultAwn?.name ?? ""),
+  );
 
   // Derive selected award name object for subcategories
   const selectedAwardName = useMemo(
     () =>
       awardNames.find((n) => n.id === draft.awardNameId) ??
       awardNames.find((n) => n.name.toLowerCase() === draft.awardNameStr.toLowerCase()),
-    [awardNames, draft.awardNameId, draft.awardNameStr]
+    [awardNames, draft.awardNameId, draft.awardNameStr],
   );
 
   // Active duplicate conflict check for real-time form feedback
@@ -128,7 +149,7 @@ function AwardsAdmin() {
       draft.awardNameStr,
       draft.sectionLabel,
       draft.subcategory,
-      draft.prize
+      draft.prize,
     );
   }, [awards, editing, draft]);
 
@@ -187,7 +208,7 @@ function AwardsAdmin() {
       draft.awardNameStr,
       draft.sectionLabel,
       draft.subcategory,
-      draft.prize
+      draft.prize,
     );
 
     if (duplicate) {
@@ -195,14 +216,14 @@ function AwardsAdmin() {
       const awnName = draft.awardNameStr || "this award";
       const secName = draft.sectionLabel ? ` in ${draft.sectionLabel}` : "";
       const subName = draft.subcategory ? ` (${draft.subcategory})` : "";
-      
+
       setValidationError(
-        `A ${prizeName} has already been awarded to "${duplicate.recipientName}" for ${awnName}${subName}${secName}. Each event section can only have one 1st, 2nd, and 3rd place prize.`
+        `A ${prizeName} has already been awarded to "${duplicate.recipientName}" for ${awnName}${subName}${secName}. Each event section can only have one 1st, 2nd, and 3rd place prize.`,
       );
       return;
     }
 
-    let finalDraft = { ...draft };
+    const finalDraft = { ...draft };
 
     if (!finalDraft.studentId) {
       const newStudent = await studentActions.create({
@@ -261,7 +282,9 @@ function AwardsAdmin() {
       <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-6 gap-4">
         <div>
           <h1 className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold">Awards</h1>
-          <p className="mt-1 sm:mt-2 text-xs sm:text-sm text-muted-foreground">Add winners under any award name. Upload a photo per award.</p>
+          <p className="mt-1 sm:mt-2 text-xs sm:text-sm text-muted-foreground">
+            Add winners under any award name. Upload a photo per award.
+          </p>
         </div>
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
@@ -283,7 +306,12 @@ function AwardsAdmin() {
             )}
 
             <div className="grid md:grid-cols-2 gap-5">
-              <ImageUpload value={draft.photoUrl} onChange={(v) => setDraft({ ...draft, photoUrl: v })} label="Recipient photo" fallbackName={draft.recipientName} />
+              <ImageUpload
+                value={draft.photoUrl}
+                onChange={(v) => setDraft({ ...draft, photoUrl: v })}
+                label="Recipient photo"
+                fallbackName={draft.recipientName}
+              />
               <div className="space-y-3">
                 <div className="space-y-1.5">
                   <Label>Award Name</Label>
@@ -291,18 +319,33 @@ function AwardsAdmin() {
                     value={draft.awardNameStr}
                     onChange={(val) => {
                       setValidationError(null);
-                      setDraft({ ...draft, awardNameStr: val, awardNameId: "", subcategory: "", sectionLabel: "" });
+                      setDraft({
+                        ...draft,
+                        awardNameStr: val,
+                        awardNameId: "",
+                        subcategory: "",
+                        sectionLabel: "",
+                      });
                     }}
                     onSelectAwardName={(a) => {
                       setValidationError(null);
-                      setDraft({ ...draft, awardNameStr: a.name, awardNameId: a.id, subcategory: "", sectionLabel: "" });
+                      setDraft({
+                        ...draft,
+                        awardNameStr: a.name,
+                        awardNameId: a.id,
+                        subcategory: "",
+                        sectionLabel: "",
+                      });
                     }}
                   />
                 </div>
 
                 {/* Sub-category */}
                 <div className="space-y-1.5">
-                  <Label className="flex items-center gap-1.5"><Tag className="h-3.5 w-3.5" /> Sub-category <span className="text-muted-foreground font-normal">(optional)</span></Label>
+                  <Label className="flex items-center gap-1.5">
+                    <Tag className="h-3.5 w-3.5" /> Sub-category{" "}
+                    <span className="text-muted-foreground font-normal">(optional)</span>
+                  </Label>
                   <SubcategoryCombobox
                     value={draft.subcategory || ""}
                     onChange={(val) => {
@@ -316,7 +359,10 @@ function AwardsAdmin() {
 
                 {/* Section */}
                 <div className="space-y-1.5">
-                  <Label className="flex items-center gap-1.5"><Stack className="h-3.5 w-3.5" /> Section <span className="text-muted-foreground font-normal">(optional)</span></Label>
+                  <Label className="flex items-center gap-1.5">
+                    <Stack className="h-3.5 w-3.5" /> Section{" "}
+                    <span className="text-muted-foreground font-normal">(optional)</span>
+                  </Label>
                   <select
                     value={draft.sectionLabel || ""}
                     onChange={(e) => {
@@ -328,7 +374,9 @@ function AwardsAdmin() {
                   >
                     <option value="">- No section -</option>
                     {AWARD_SECTIONS.map((s) => (
-                      <option key={s} value={s}>{s}</option>
+                      <option key={s} value={s}>
+                        {s}
+                      </option>
                     ))}
                   </select>
                 </div>
@@ -344,25 +392,45 @@ function AwardsAdmin() {
                       }}
                       className="w-full h-9 rounded-md border border-input bg-transparent px-3 text-sm"
                     >
-                      {PRIZES.map((p) => <option key={p} value={p}>{p}</option>)}
+                      {PRIZES.map((p) => (
+                        <option key={p} value={p}>
+                          {p}
+                        </option>
+                      ))}
                     </select>
                     {activeConflict && (
                       <p className="text-[11px] text-amber-600 dark:text-amber-400 font-semibold mt-1">
-                        ⚠️ {draft.prize} is already assigned to {activeConflict.recipientName} for this event section.
+                        ⚠️ {draft.prize} is already assigned to {activeConflict.recipientName} for
+                        this event section.
                       </p>
                     )}
                   </div>
                   <div className="space-y-1.5">
                     <Label>Date</Label>
-                    <Input type="date" value={draft.date} onChange={(e) => setDraft({ ...draft, date: e.target.value })} />
+                    <Input
+                      type="date"
+                      value={draft.date}
+                      onChange={(e) => setDraft({ ...draft, date: e.target.value })}
+                    />
                   </div>
                 </div>
                 <div className="space-y-1.5">
                   <Label>Recipient Student</Label>
                   <StudentCombobox
                     value={draft.recipientName}
-                    onChange={(val) => setDraft({ ...draft, recipientName: val, studentId: undefined })}
-                    onSelectStudent={(s) => setDraft({ ...draft, recipientName: s.name, studentId: s.id, division: s.division, section: s.section, photoUrl: draft.photoUrl || s.photoUrl || "" })}
+                    onChange={(val) =>
+                      setDraft({ ...draft, recipientName: val, studentId: undefined })
+                    }
+                    onSelectStudent={(s) =>
+                      setDraft({
+                        ...draft,
+                        recipientName: s.name,
+                        studentId: s.id,
+                        division: s.division,
+                        section: s.section,
+                        photoUrl: draft.photoUrl || s.photoUrl || "",
+                      })
+                    }
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-3">
@@ -373,7 +441,11 @@ function AwardsAdmin() {
                       onChange={(e) => setDraft({ ...draft, division: e.target.value as Division })}
                       className="w-full h-9 rounded-md border border-input bg-transparent px-3 text-sm"
                     >
-                      {DIVISIONS.map((d) => <option key={d} value={d}>{d}</option>)}
+                      {DIVISIONS.map((d) => (
+                        <option key={d} value={d}>
+                          {d}
+                        </option>
+                      ))}
                     </select>
                   </div>
                   <div className="space-y-1.5">
@@ -388,15 +460,24 @@ function AwardsAdmin() {
               </div>
             </div>
             <DialogFooter>
-              <Button variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
-              <Button onClick={save} disabled={!!activeConflict}>{editing ? "Save changes" : "Create"}</Button>
+              <Button variant="outline" onClick={() => setOpen(false)}>
+                Cancel
+              </Button>
+              <Button onClick={save} disabled={!!activeConflict}>
+                {editing ? "Save changes" : "Create"}
+              </Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>
       </div>
 
       <div className="mb-6 flex flex-wrap gap-2">
-        <button onClick={() => handleFilterCatChange("All")} className={`px-3 py-1.5 rounded-full text-xs font-medium ${filterCat === "All" ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground"}`}>All</button>
+        <button
+          onClick={() => handleFilterCatChange("All")}
+          className={`px-3 py-1.5 rounded-full text-xs font-medium ${filterCat === "All" ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground"}`}
+        >
+          All
+        </button>
         {awardNames.map((c) => (
           <button
             key={c.id}
@@ -437,12 +518,20 @@ function AwardsAdmin() {
                   <TableRow key={a.id}>
                     <TableCell>
                       <div className="w-10 h-10 rounded-lg overflow-hidden bg-secondary border border-border">
-                        <SmartImage src={a.photoUrl} alt={a.recipientName} fallbackName={a.recipientName} fallbackType="avatar" className="w-full h-full object-cover" />
+                        <SmartImage
+                          src={a.photoUrl}
+                          alt={a.recipientName}
+                          fallbackName={a.recipientName}
+                          fallbackType="avatar"
+                          className="w-full h-full object-cover"
+                        />
                       </div>
                     </TableCell>
                     <TableCell>
                       <p className="font-semibold text-foreground">{a.recipientName}</p>
-                      <p className="text-xs text-muted-foreground">{a.division} {a.section ? `(${a.section})` : ""}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {a.division} {a.section ? `(${a.section})` : ""}
+                      </p>
                     </TableCell>
                     <TableCell>
                       <span className="font-medium text-foreground">{awn?.name || "-"}</span>
@@ -518,7 +607,9 @@ function AwardsAdmin() {
         description={
           awardToDelete ? (
             <>
-              Delete award for <strong className="text-foreground">{awardToDelete.recipientName}</strong> ({awardToDelete.prize})?
+              Delete award for{" "}
+              <strong className="text-foreground">{awardToDelete.recipientName}</strong> (
+              {awardToDelete.prize})?
             </>
           ) : null
         }

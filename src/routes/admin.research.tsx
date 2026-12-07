@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { toast } from "sonner";
 import { useState, useMemo } from "react";
 import {
   Plus,
@@ -186,9 +187,7 @@ function ResearchAdmin() {
           </DialogTrigger>
           <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
-              <DialogTitle>
-                {editing ? "Edit research paper" : "New research paper"}
-              </DialogTitle>
+              <DialogTitle>{editing ? "Edit research paper" : "New research paper"}</DialogTitle>
             </DialogHeader>
             <div className="grid md:grid-cols-2 gap-5 pt-2">
               <ImageUpload
@@ -306,9 +305,7 @@ function ResearchAdmin() {
               <Button variant="outline" onClick={() => setOpen(false)}>
                 Cancel
               </Button>
-              <Button onClick={save}>
-                {editing ? "Save changes" : "Create"}
-              </Button>
+              <Button onClick={save}>{editing ? "Save changes" : "Create"}</Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>
@@ -398,7 +395,9 @@ function ResearchAdmin() {
                 return (
                   <TableRow key={p.id}>
                     <TableCell className="max-w-xs">
-                      <div className="font-semibold text-foreground text-sm line-clamp-1">{p.title}</div>
+                      <div className="font-semibold text-foreground text-sm line-clamp-1">
+                        {p.title}
+                      </div>
                       {p.abstract && (
                         <div className="text-xs text-muted-foreground line-clamp-1 mt-0.5">
                           {p.abstract.replace(/[#*`_]/g, "")}
@@ -408,7 +407,9 @@ function ResearchAdmin() {
                     <TableCell>
                       <div className="font-medium text-foreground text-sm">{p.author}</div>
                       {p.authorEmail && (
-                        <div className="text-xs text-muted-foreground truncate max-w-[150px]">{p.authorEmail}</div>
+                        <div className="text-xs text-muted-foreground truncate max-w-[150px]">
+                          {p.authorEmail}
+                        </div>
                       )}
                     </TableCell>
                     <TableCell>
@@ -526,7 +527,9 @@ function ResearchAdmin() {
                   Admin Document Review: {previewPaper.title}
                 </DialogTitle>
                 <p className="text-xs text-muted-foreground mt-1">
-                  Authored by <span className="text-foreground font-bold">{previewPaper.author}</span> ({previewPaper.subject})
+                  Authored by{" "}
+                  <span className="text-foreground font-bold">{previewPaper.author}</span> (
+                  {previewPaper.subject})
                 </p>
               </div>
             </DialogHeader>
@@ -575,7 +578,11 @@ function ResearchAdmin() {
                     <X className="h-4 w-4" /> Reject Submission
                   </Button>
                 )}
-                <Button variant="secondary" onClick={() => setPreviewPaper(null)} className="rounded-xl font-bold text-xs">
+                <Button
+                  variant="secondary"
+                  onClick={() => setPreviewPaper(null)}
+                  className="rounded-xl font-bold text-xs"
+                >
                   Close Preview
                 </Button>
               </div>
@@ -591,7 +598,9 @@ function ResearchAdmin() {
         description={
           paperToDelete ? (
             <>
-              Permanently delete <strong className="text-foreground">"{paperToDelete.title}"</strong> by {paperToDelete.author}?
+              Permanently delete{" "}
+              <strong className="text-foreground">"{paperToDelete.title}"</strong> by{" "}
+              {paperToDelete.author}?
             </>
           ) : null
         }

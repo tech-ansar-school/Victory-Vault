@@ -1,5 +1,11 @@
 import { useRef, useState } from "react";
-import { UploadSimple, X, WarningCircle, CircleNotch, Image as ImageIcon } from "@phosphor-icons/react";
+import {
+  UploadSimple,
+  X,
+  WarningCircle,
+  CircleNotch,
+  Image as ImageIcon,
+} from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { SmartImage } from "@/components/ui/smart-image";
 import { storage } from "@/lib/firebase";
@@ -33,7 +39,7 @@ export function ImageUpload({
   const inputRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [busyMessage, setBusyMessage] = useState("");
-  
+
   // Storage constraint error alert state
   const [errorModal, setErrorModal] = useState<{
     open: boolean;
@@ -73,6 +79,16 @@ export function ImageUpload({
       fallbackBase64 = await base64Promise;
 
       // Step 2: Upload to Firebase Storage
+      if (!storage) {
+        setErrorModal({
+          open: true,
+          title: "Cloud storage not set up",
+          message:
+            "Image cloud storage is not configured yet. You can save the optimized image directly instead.",
+          fallbackDataUrl: fallbackBase64 || undefined,
+        });
+        return;
+      }
       setBusyMessage("Uploading to cloud storage...");
       const filename = `images/${Date.now()}_${f.name.replace(/[^a-zA-Z0-9.-]/g, "_")}`;
       const storageRef = ref(storage, filename);
@@ -98,7 +114,8 @@ export function ImageUpload({
       setErrorModal({
         open: true,
         title: "Image Upload Alert",
-        message: "Could not upload image to cloud storage due to network or storage limits. You can apply the optimized local copy or try again.",
+        message:
+          "Could not upload image to cloud storage due to network or storage limits. You can apply the optimized local copy or try again.",
         fallbackDataUrl: fallbackBase64 || undefined,
       });
     } finally {
@@ -117,7 +134,9 @@ export function ImageUpload({
         {busy ? (
           <div className="text-center px-4 space-y-2">
             <CircleNotch className="h-6 w-6 mx-auto text-primary animate-spin" />
-            <p className="text-xs text-muted-foreground font-medium">{busyMessage || "Processing image..."}</p>
+            <p className="text-xs text-muted-foreground font-medium">
+              {busyMessage || "Processing image..."}
+            </p>
           </div>
         ) : value ? (
           <>
@@ -175,7 +194,7 @@ export function ImageUpload({
         <input
           type="url"
           placeholder="…or paste an image URL"
-          value={(value || "").startsWith("data:") ? "" : (value || "")}
+          value={(value || "").startsWith("data:") ? "" : value || ""}
           onChange={(e) => onChange(e.target.value)}
           className="flex-1 h-8.5 rounded-lg border border-input bg-transparent px-3 text-xs"
         />

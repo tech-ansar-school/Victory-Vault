@@ -1,11 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import {
-  Trophy,
-  Crown,
-  Sparkle,
-  BookOpen,
-  ShieldStar,
-} from "@phosphor-icons/react";
+import { Trophy, Crown, Sparkle, BookOpen, ShieldStar } from "@phosphor-icons/react";
 
 const links = [
   { to: "/awards", label: "Awards", icon: Trophy },
@@ -89,7 +83,9 @@ export function SiteFooter() {
             alt="Ansar English School Logo"
             className="h-8 sm:h-9 w-auto object-contain dark:brightness-0 dark:invert"
           />
-          <p className="font-display text-base sm:text-lg font-bold text-foreground">Ansar Victory Vault</p>
+          <p className="font-display text-base sm:text-lg font-bold text-foreground">
+            Ansar Victory Vault
+          </p>
         </div>
         <p>© {new Date().getFullYear()} Student Achievement & Research Publication Portal</p>
       </div>
