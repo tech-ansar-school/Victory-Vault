@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { supabase } from "./supabase";
+import { supabase, assertAuthenticatedSession } from "./supabase";
 
 export const DIVISIONS = [
   "Pre-KG", "Jr KG", "Sr KG",
@@ -69,10 +69,6 @@ function buildInitialState(): State {
     loading: true,
   };
   if (typeof window === "undefined") return base;
-  try {
-    const userRaw = localStorage.getItem("customAdminUser");
-    if (userRaw) base.user = JSON.parse(userRaw);
-  } catch {}
   const cached = readCache();
   if (cached) {
     const hasData =
@@ -235,14 +231,15 @@ async function fetchAll(force = false) {
   fetching = true;
 
   // Only show skeleton if we have no cached data at all
-  const hasData = state.awards.length > 0 || state.stars.length > 0 || state.awardNames.length > 0;
+    const hasData = state.awards.length > 0 || state.stars.length > 0 || state.awardNames.length > 0;
   if (!hasData) {
     state = { ...state, loading: true };
     emit();
   }
 
   try {
-    const isAuth = !!state.user;
+    const { data: { session } } = await supabase.auth.getSession();
+    const isAuth = !!session?.user;
 
     const queries: Promise<any>[] = [
       safeFetch(supabase.from("award_names").select("*").order("name")),
@@ -306,9 +303,10 @@ function syncCache() {
 // Action logging utility
 export async function logAction(actionType: string, entityType: string, details: string) {
   if (typeof window === "undefined") return;
-  const currentUser = state.user || { email: "system" };
-  const actorEmail = currentUser.email;
   try {
+    await assertAuthenticatedSession();
+    const currentUser = state.user || { email: "admin" };
+    const actorEmail = currentUser.email;
     const { data } = await supabase.from("action_logs").insert({
       actor_email: actorEmail,
       action_type: actionType,
@@ -321,7 +319,7 @@ export async function logAction(actionType: string, entityType: string, details:
       syncCache();
     }
   } catch (e) {
-    console.error("Error logging action:", e);
+    // Unauthenticated log action silently suppressed
   }
 }
 
@@ -366,6 +364,7 @@ export const PRIZE_POINTS: Record<string, number> = {
 
 export const awardNameActions = {
   create: async (input: Omit<AwardName, "id">) => {
+    await assertAuthenticatedSession();
     const { data, error } = await supabase.from('award_names').insert({
       name: input.name, description: input.description, color: input.color,
       subcategories: input.subcategories || [],
@@ -382,6 +381,7 @@ export const awardNameActions = {
     }
   },
   update: async (id: string, patch: Partial<Omit<AwardName, "id">>) => {
+    await assertAuthenticatedSession();
     const dbPatch: any = {};
     if (patch.name !== undefined) dbPatch.name = patch.name;
     if (patch.description !== undefined) dbPatch.description = patch.description;
@@ -398,6 +398,7 @@ export const awardNameActions = {
     }
   },
   remove: async (id: string) => {
+    await assertAuthenticatedSession();
     const target = state.awardNames.find(c => c.id === id);
     await supabase.from('award_names').delete().eq('id', id);
     state = { ...state, awardNames: state.awardNames.filter(c => c.id !== id) };
@@ -412,6 +413,7 @@ export const awardNameActions = {
 
 export const studentActions = {
   create: async (input: Omit<Student, "id">) => {
+    await assertAuthenticatedSession();
     const { data, error } = await supabase.from('students').insert({
       name: input.name, division: input.division, section: input.section, photo_url: input.photoUrl
     }).select().single();
@@ -426,6 +428,7 @@ export const studentActions = {
     }
   },
   update: async (id: string, patch: Partial<Omit<Student, "id">>) => {
+    await assertAuthenticatedSession();
     const dbPatch: any = {};
     if (patch.name !== undefined) dbPatch.name = patch.name;
     if (patch.division !== undefined) dbPatch.division = patch.division;
@@ -443,6 +446,7 @@ export const studentActions = {
     }
   },
   remove: async (id: string) => {
+    await assertAuthenticatedSession();
     const target = state.students.find(s => s.id === id);
     await supabase.from('students').delete().eq('id', id);
     state = { ...state, students: state.students.filter(c => c.id !== id) };
@@ -457,6 +461,7 @@ export const studentActions = {
 
 export const awardActions = {
   create: async (input: Omit<Award, "id">) => {
+    await assertAuthenticatedSession();
     const { data } = await supabase.from('awards').insert({
       award_name_id: input.awardNameId || null, prize: input.prize,
       recipient_name: input.recipientName, division: input.division, section: input.section, student_id: input.studentId || null,
@@ -472,6 +477,7 @@ export const awardActions = {
     }
   },
   update: async (id: string, patch: Partial<Omit<Award, "id">>) => {
+    await assertAuthenticatedSession();
     const payload: any = {};
     if (patch.awardNameId !== undefined) payload.award_name_id = patch.awardNameId || null;
     if (patch.prize !== undefined) payload.prize = patch.prize;
@@ -495,6 +501,7 @@ export const awardActions = {
     }
   },
   remove: async (id: string) => {
+    await assertAuthenticatedSession();
     const target = state.awards.find(a => a.id === id);
     await supabase.from('awards').delete().eq('id', id);
     state = { ...state, awards: state.awards.filter(a => a.id !== id) };
@@ -509,6 +516,7 @@ export const awardActions = {
 
 export const starActions = {
   create: async (input: Omit<Star, "id">) => {
+    await assertAuthenticatedSession();
     const { data } = await supabase.from('stars_of_month').insert({
       division: input.division, section: input.section, student_id: input.studentId || null,
       month: parseMonthText(input.month), student_name: input.studentName,
@@ -523,6 +531,7 @@ export const starActions = {
     }
   },
   update: async (id: string, patch: Partial<Omit<Star, "id">>) => {
+    await assertAuthenticatedSession();
     const payload: any = {};
     if (patch.division !== undefined) payload.division = patch.division;
     if (patch.section !== undefined) payload.section = patch.section;
@@ -542,6 +551,7 @@ export const starActions = {
     }
   },
   remove: async (id: string) => {
+    await assertAuthenticatedSession();
     const target = state.stars.find(s => s.id === id);
     await supabase.from('stars_of_month').delete().eq('id', id);
     state = { ...state, stars: state.stars.filter(s => s.id !== id) };
@@ -570,6 +580,7 @@ export const paperActions = {
     }
   },
   update: async (id: string, patch: Partial<Omit<Paper, "id">>) => {
+    await assertAuthenticatedSession();
     const payload: any = {};
     if (patch.title !== undefined) payload.title = patch.title;
     if (patch.author !== undefined) payload.author_name = patch.author;
@@ -591,6 +602,7 @@ export const paperActions = {
     }
   },
   remove: async (id: string) => {
+    await assertAuthenticatedSession();
     const target = state.papers.find(p => p.id === id);
     await supabase.from('research_papers').delete().eq('id', id);
     state = { ...state, papers: state.papers.filter(p => p.id !== id) };
@@ -605,6 +617,7 @@ export const paperActions = {
 
 export const adminUserActions = {
   create: async (input: Omit<CustomUser, "id"> & { password?: string }) => {
+    await assertAuthenticatedSession();
     // 1. Create account via Supabase Auth with bcrypt hashing
     const { data: authData, error: authError } = await supabase.auth.signUp({
       email: input.email.trim(),
@@ -656,6 +669,7 @@ export const adminUserActions = {
     return u;
   },
   update: async (id: string, patch: Partial<Omit<CustomUser, "id"> & { password?: string }>) => {
+    await assertAuthenticatedSession();
     const payload: any = {};
     if (patch.email !== undefined) payload.email = patch.email.trim();
     if (patch.role !== undefined) payload.role = patch.role;
@@ -677,6 +691,7 @@ export const adminUserActions = {
     }
   },
   remove: async (id: string) => {
+    await assertAuthenticatedSession();
     const target = state.adminUsers.find(u => u.id === id);
     await supabase.from('admin_users').delete().eq('id', id);
     state = { ...state, adminUsers: state.adminUsers.filter(usr => usr.id !== id) };

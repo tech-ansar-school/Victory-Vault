@@ -1,5 +1,5 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
-import { useState } from "react";
+import { createFileRoute, redirect, useNavigate, useRouter } from "@tanstack/react-router";
+import { useState, useEffect } from "react";
 import { supabase } from "@/lib/supabase";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -18,10 +18,23 @@ export const Route = createFileRoute("/login")({
 });
 
 function LoginScreen() {
+  const navigate = useNavigate();
+  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+
+  // Auto-redirect if auth state changes to signed-in
+  useEffect(() => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
+      if (session?.user && (event === "SIGNED_IN" || event === "INITIAL_SESSION")) {
+        await router.invalidate();
+        navigate({ to: "/admin" });
+      }
+    });
+    return () => subscription.unsubscribe();
+  }, [navigate, router]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -38,7 +51,14 @@ function LoginScreen() {
         setError(error?.message || "Invalid email or password");
         setLoading(false);
       } else {
-        window.location.href = "/admin";
+        await router.invalidate();
+        await navigate({ to: "/admin" });
+        // Fallback in case client-side transition is stalled
+        setTimeout(() => {
+          if (window.location.pathname === "/login") {
+            window.location.replace("/admin");
+          }
+        }, 300);
       }
     } catch (err: any) {
       setError(err?.message || "An unexpected error occurred during sign in.");

@@ -16,15 +16,28 @@ DECLARE
   r RECORD;
   existing_auth_id uuid;
   target_id uuid;
+  user_pwd text;
 BEGIN
   FOR r IN SELECT * FROM public.admin_users LOOP
+    -- Determine password
+    user_pwd := CASE 
+      WHEN r.password IS NULL OR length(trim(r.password)) = 0 THEN 'password123'
+      ELSE r.password 
+    END;
+
     -- Check if user already exists in auth.users by email
     SELECT id INTO existing_auth_id FROM auth.users WHERE email = r.email;
     
     IF existing_auth_id IS NULL THEN
-      target_id := COALESCE(r.id, gen_random_uuid());
+      -- Pick a valid UUID
+      IF r.id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM auth.users WHERE id = r.id) THEN
+        target_id := r.id;
+      ELSE
+        target_id := gen_random_uuid();
+      END IF;
       
-      -- Insert into Supabase auth.users with bcrypt password hash
+      -- Insert into Supabase auth.users with bcrypt password hash and non-null token defaults
+      -- Note: GoTrue requires confirmation_token, recovery_token, email_change, email_change_token_new to be '' instead of NULL
       INSERT INTO auth.users (
         instance_id,
         id,
@@ -37,29 +50,35 @@ BEGIN
         raw_user_meta_data,
         created_at,
         updated_at,
-        confirmation_token
+        confirmation_token,
+        recovery_token,
+        email_change,
+        email_change_token_new
       ) VALUES (
         '00000000-0000-0000-0000-000000000000',
         target_id,
         'authenticated',
         'authenticated',
         r.email,
-        crypt(COALESCE(r.password, 'password123'), gen_salt('bf', 10)),
+        crypt(user_pwd, gen_salt('bf', 10)),
         now(),
         jsonb_build_object('provider', 'email', 'providers', array['email']),
         jsonb_build_object('role', COALESCE(r.role, 'admin'), 'admin_permission_only', COALESCE(r.admin_permission_only, false)),
         now(),
         now(),
-        encode(gen_random_bytes(32), 'hex')
+        '',
+        '',
+        '',
+        ''
       );
 
-      -- Insert into auth.identities with provider_id and email
+      -- Insert into auth.identities
+      -- NOTE: 'email' is a generated column in Supabase auth.identities, so we do NOT insert into it directly
       INSERT INTO auth.identities (
         provider_id,
         user_id,
         identity_data,
         provider,
-        email,
         last_sign_in_at,
         created_at,
         updated_at
@@ -68,7 +87,6 @@ BEGIN
         target_id,
         jsonb_build_object('sub', target_id::text, 'email', r.email),
         'email',
-        r.email,
         now(),
         now(),
         now()
@@ -78,13 +96,17 @@ BEGIN
     ELSE
       target_id := existing_auth_id;
       
-      -- Update existing user password and metadata
+      -- Update existing user password, metadata, and ensure token strings are non-null
       UPDATE auth.users
       SET 
-        encrypted_password = crypt(COALESCE(r.password, 'password123'), gen_salt('bf', 10)),
+        encrypted_password = crypt(user_pwd, gen_salt('bf', 10)),
         raw_user_meta_data = jsonb_build_object('role', COALESCE(r.role, 'admin'), 'admin_permission_only', COALESCE(r.admin_permission_only, false)),
         email_confirmed_at = COALESCE(email_confirmed_at, now()),
-        updated_at = now()
+        updated_at = now(),
+        confirmation_token = COALESCE(confirmation_token, ''),
+        recovery_token = COALESCE(recovery_token, ''),
+        email_change = COALESCE(email_change, ''),
+        email_change_token_new = COALESCE(email_change_token_new, '')
       WHERE id = target_id;
     END IF;
 
@@ -112,7 +134,11 @@ BEGIN
       raw_app_meta_data,
       raw_user_meta_data,
       created_at,
-      updated_at
+      updated_at,
+      confirmation_token,
+      recovery_token,
+      email_change,
+      email_change_token_new
     ) VALUES (
       '00000000-0000-0000-0000-000000000000',
       admin_id,
@@ -124,7 +150,11 @@ BEGIN
       jsonb_build_object('provider', 'email', 'providers', array['email']),
       jsonb_build_object('role', 'super_admin', 'admin_permission_only', false),
       now(),
-      now()
+      now(),
+      '',
+      '',
+      '',
+      ''
     );
 
     INSERT INTO auth.identities (
@@ -132,7 +162,6 @@ BEGIN
       user_id,
       identity_data,
       provider,
-      email,
       last_sign_in_at,
       created_at,
       updated_at
@@ -141,7 +170,6 @@ BEGIN
       admin_id,
       jsonb_build_object('sub', admin_id::text, 'email', 'admin@ansarvictory.com'),
       'email',
-      'admin@ansarvictory.com',
       now(),
       now(),
       now()
@@ -154,10 +182,38 @@ BEGIN
   END IF;
 END $$;
 
--- Step 4: Drop plaintext password column from public.admin_users
+-- Step 4: Fix any NULL token columns on existing auth.users (Resolves "Database error querying schema")
+DO $$
+DECLARE
+  col text;
+  cols text[] := ARRAY[
+    'confirmation_token', 
+    'recovery_token', 
+    'email_change', 
+    'email_change_token_new',
+    'email_change_token_current',
+    'phone_change',
+    'phone_change_token',
+    'reauthentication_token'
+  ];
+BEGIN
+  FOREACH col IN ARRAY cols LOOP
+    IF EXISTS (
+      SELECT 1 
+      FROM information_schema.columns 
+      WHERE table_schema = 'auth' 
+        AND table_name = 'users' 
+        AND column_name = col
+    ) THEN
+      EXECUTE format('UPDATE auth.users SET %I = '''' WHERE %I IS NULL', col, col);
+    END IF;
+  END LOOP;
+END $$;
+
+-- Step 5: Drop plaintext password column from public.admin_users
 ALTER TABLE public.admin_users DROP COLUMN IF EXISTS password;
 
--- Step 5: Automatically sync new Supabase Auth users to public.admin_users
+-- Step 6: Automatically sync new Supabase Auth users to public.admin_users
 CREATE OR REPLACE FUNCTION public.handle_new_auth_user()
 RETURNS trigger AS $$
 BEGIN
@@ -181,83 +237,128 @@ CREATE TRIGGER on_auth_user_created
   AFTER INSERT ON auth.users
   FOR EACH ROW EXECUTE FUNCTION public.handle_new_auth_user();
 
--- Step 6: DROP OLD INSECURE OPEN POLICIES
-DROP POLICY IF EXISTS "public all categories" ON public.award_categories;
-DROP POLICY IF EXISTS "public all awards" ON public.awards;
-DROP POLICY IF EXISTS "public all stars" ON public.stars_of_month;
-DROP POLICY IF EXISTS "public all research_papers" ON public.research_papers;
-DROP POLICY IF EXISTS "public all announcements" ON public.announcements;
-DROP POLICY IF EXISTS "public all admin_users" ON public.admin_users;
-DROP POLICY IF EXISTS "public all action_logs" ON public.action_logs;
+-- Step 7: SAFELY CLEAN UP ANY OLD OPEN POLICIES
+DO $$
+DECLARE
+  pol RECORD;
+BEGIN
+  FOR pol IN 
+    SELECT schemaname, tablename, policyname 
+    FROM pg_policies 
+    WHERE schemaname = 'public' 
+      AND (
+        policyname LIKE 'public all %' OR
+        policyname LIKE 'admins manage %' OR
+        policyname LIKE 'public read %'
+      )
+  LOOP
+    EXECUTE format('DROP POLICY IF EXISTS %I ON %I.%I', pol.policyname, pol.schemaname, pol.tablename);
+  END LOOP;
+END $$;
 
--- Step 7: ENABLE ROW LEVEL SECURITY & DEFINE SECURE POLICIES
+-- Step 8: ENABLE ROW LEVEL SECURITY & DEFINE SECURE POLICIES ON ALL TABLES
 
--- 7.1 Award Names / Categories
-ALTER TABLE public.award_names ENABLE ROW LEVEL SECURITY;
-DROP POLICY IF EXISTS "Public can view award_names" ON public.award_names;
-CREATE POLICY "Public can view award_names" ON public.award_names FOR SELECT USING (true);
+-- 8.1 Award Names
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_tables WHERE schemaname = 'public' AND tablename = 'award_names') THEN
+    ALTER TABLE public.award_names ENABLE ROW LEVEL SECURITY;
+    DROP POLICY IF EXISTS "Public can view award_names" ON public.award_names;
+    CREATE POLICY "Public can view award_names" ON public.award_names FOR SELECT USING (true);
 
-DROP POLICY IF EXISTS "Authenticated users can modify award_names" ON public.award_names;
-CREATE POLICY "Authenticated users can modify award_names" ON public.award_names 
-  FOR ALL TO authenticated USING (true) WITH CHECK (true);
+    DROP POLICY IF EXISTS "Authenticated users can modify award_names" ON public.award_names;
+    CREATE POLICY "Authenticated users can modify award_names" ON public.award_names 
+      FOR ALL TO authenticated USING (true) WITH CHECK (true);
+  END IF;
+END $$;
 
--- 7.2 Awards
-ALTER TABLE public.awards ENABLE ROW LEVEL SECURITY;
-DROP POLICY IF EXISTS "Public can view awards" ON public.awards;
-CREATE POLICY "Public can view awards" ON public.awards FOR SELECT USING (true);
+-- 8.2 Awards
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_tables WHERE schemaname = 'public' AND tablename = 'awards') THEN
+    ALTER TABLE public.awards ENABLE ROW LEVEL SECURITY;
+    DROP POLICY IF EXISTS "Public can view awards" ON public.awards;
+    CREATE POLICY "Public can view awards" ON public.awards FOR SELECT USING (true);
 
-DROP POLICY IF EXISTS "Authenticated users can modify awards" ON public.awards;
-CREATE POLICY "Authenticated users can modify awards" ON public.awards 
-  FOR ALL TO authenticated USING (true) WITH CHECK (true);
+    DROP POLICY IF EXISTS "Authenticated users can modify awards" ON public.awards;
+    CREATE POLICY "Authenticated users can modify awards" ON public.awards 
+      FOR ALL TO authenticated USING (true) WITH CHECK (true);
+  END IF;
+END $$;
 
--- 7.3 Stars of Month
-ALTER TABLE public.stars_of_month ENABLE ROW LEVEL SECURITY;
-DROP POLICY IF EXISTS "Public can view stars" ON public.stars_of_month;
-CREATE POLICY "Public can view stars" ON public.stars_of_month FOR SELECT USING (true);
+-- 8.3 Stars of Month
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_tables WHERE schemaname = 'public' AND tablename = 'stars_of_month') THEN
+    ALTER TABLE public.stars_of_month ENABLE ROW LEVEL SECURITY;
+    DROP POLICY IF EXISTS "Public can view stars" ON public.stars_of_month;
+    CREATE POLICY "Public can view stars" ON public.stars_of_month FOR SELECT USING (true);
 
-DROP POLICY IF EXISTS "Authenticated users can modify stars" ON public.stars_of_month;
-CREATE POLICY "Authenticated users can modify stars" ON public.stars_of_month 
-  FOR ALL TO authenticated USING (true) WITH CHECK (true);
+    DROP POLICY IF EXISTS "Authenticated users can modify stars" ON public.stars_of_month;
+    CREATE POLICY "Authenticated users can modify stars" ON public.stars_of_month 
+      FOR ALL TO authenticated USING (true) WITH CHECK (true);
+  END IF;
+END $$;
 
--- 7.4 Students Directory
-ALTER TABLE public.students ENABLE ROW LEVEL SECURITY;
-DROP POLICY IF EXISTS "Public can view students" ON public.students;
-CREATE POLICY "Public can view students" ON public.students FOR SELECT USING (true);
+-- 8.4 Students Directory
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_tables WHERE schemaname = 'public' AND tablename = 'students') THEN
+    ALTER TABLE public.students ENABLE ROW LEVEL SECURITY;
+    DROP POLICY IF EXISTS "Public can view students" ON public.students;
+    CREATE POLICY "Public can view students" ON public.students FOR SELECT USING (true);
 
-DROP POLICY IF EXISTS "Authenticated users can modify students" ON public.students;
-CREATE POLICY "Authenticated users can modify students" ON public.students 
-  FOR ALL TO authenticated USING (true) WITH CHECK (true);
+    DROP POLICY IF EXISTS "Authenticated users can modify students" ON public.students;
+    CREATE POLICY "Authenticated users can modify students" ON public.students 
+      FOR ALL TO authenticated USING (true) WITH CHECK (true);
+  END IF;
+END $$;
 
--- 7.5 Research Papers
-ALTER TABLE public.research_papers ENABLE ROW LEVEL SECURITY;
-DROP POLICY IF EXISTS "Public can view approved research_papers" ON public.research_papers;
-CREATE POLICY "Public can view approved research_papers" ON public.research_papers 
-  FOR SELECT USING (true);
+-- 8.5 Research Papers
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_tables WHERE schemaname = 'public' AND tablename = 'research_papers') THEN
+    ALTER TABLE public.research_papers ENABLE ROW LEVEL SECURITY;
+    DROP POLICY IF EXISTS "Public can view approved research_papers" ON public.research_papers;
+    CREATE POLICY "Public can view approved research_papers" ON public.research_papers 
+      FOR SELECT USING (true);
 
-DROP POLICY IF EXISTS "Anyone can submit research papers" ON public.research_papers;
-CREATE POLICY "Anyone can submit research papers" ON public.research_papers 
-  FOR INSERT WITH CHECK (true);
+    DROP POLICY IF EXISTS "Anyone can submit research papers" ON public.research_papers;
+    CREATE POLICY "Anyone can submit research papers" ON public.research_papers 
+      FOR INSERT WITH CHECK (true);
 
-DROP POLICY IF EXISTS "Authenticated users can update/delete research papers" ON public.research_papers;
-CREATE POLICY "Authenticated users can update/delete research papers" ON public.research_papers 
-  FOR ALL TO authenticated USING (true) WITH CHECK (true);
+    DROP POLICY IF EXISTS "Authenticated users can update/delete research papers" ON public.research_papers;
+    CREATE POLICY "Authenticated users can update/delete research papers" ON public.research_papers 
+      FOR ALL TO authenticated USING (true) WITH CHECK (true);
+  END IF;
+END $$;
 
--- 7.6 Admin Users (Strictly authenticated)
-ALTER TABLE public.admin_users ENABLE ROW LEVEL SECURITY;
-DROP POLICY IF EXISTS "Authenticated users can view admin_users" ON public.admin_users;
-CREATE POLICY "Authenticated users can view admin_users" ON public.admin_users 
-  FOR SELECT TO authenticated USING (true);
+-- 8.6 Admin Users (Strictly authenticated)
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_tables WHERE schemaname = 'public' AND tablename = 'admin_users') THEN
+    ALTER TABLE public.admin_users ENABLE ROW LEVEL SECURITY;
+    DROP POLICY IF EXISTS "Authenticated users can view admin_users" ON public.admin_users;
+    CREATE POLICY "Authenticated users can view admin_users" ON public.admin_users 
+      FOR SELECT TO authenticated USING (true);
 
-DROP POLICY IF EXISTS "Authenticated users can manage admin_users" ON public.admin_users;
-CREATE POLICY "Authenticated users can manage admin_users" ON public.admin_users 
-  FOR ALL TO authenticated USING (true) WITH CHECK (true);
+    DROP POLICY IF EXISTS "Authenticated users can manage admin_users" ON public.admin_users;
+    CREATE POLICY "Authenticated users can manage admin_users" ON public.admin_users 
+      FOR ALL TO authenticated USING (true) WITH CHECK (true);
+  END IF;
+END $$;
 
--- 7.7 Action Logs (Strictly authenticated)
-ALTER TABLE public.action_logs ENABLE ROW LEVEL SECURITY;
-DROP POLICY IF EXISTS "Authenticated users can view action_logs" ON public.action_logs;
-CREATE POLICY "Authenticated users can view action_logs" ON public.action_logs 
-  FOR SELECT TO authenticated USING (true);
+-- 8.7 Action Logs (Strictly authenticated)
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_tables WHERE schemaname = 'public' AND tablename = 'action_logs') THEN
+    ALTER TABLE public.action_logs ENABLE ROW LEVEL SECURITY;
+    DROP POLICY IF EXISTS "Authenticated users can view action_logs" ON public.action_logs;
+    CREATE POLICY "Authenticated users can view action_logs" ON public.action_logs 
+      FOR SELECT TO authenticated USING (true);
 
-DROP POLICY IF EXISTS "Authenticated users can create action_logs" ON public.action_logs;
-CREATE POLICY "Authenticated users can create action_logs" ON public.action_logs 
-  FOR INSERT TO authenticated WITH CHECK (true);
+    DROP POLICY IF EXISTS "Authenticated users can create action_logs" ON public.action_logs;
+    CREATE POLICY "Authenticated users can create action_logs" ON public.action_logs 
+      FOR INSERT TO authenticated WITH CHECK (true);
+  END IF;
+END $$;
