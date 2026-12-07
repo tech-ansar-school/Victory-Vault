@@ -35,3 +35,6 @@ dist-ssr
 .firebase/
 .firebaserc
 .env
+
+# Local editor/agent settings
+.claude/
