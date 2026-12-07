@@ -7,16 +7,51 @@
   <title>Victory - Student Achievement & Research Portal</title>
   <meta name="description"
     content="Celebrate student achievements, Star of the Month winners, and faculty research at Victory Portal." />
+  <link rel="icon" type="image/jpeg" href="/victory-logo.jpg" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
     href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap"
     rel="stylesheet" />
+  <style>
+    #initial-loader {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      background: #faf9fc;
+    }
+    #initial-loader span {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: #fbad18;
+      box-shadow: 0 0 13px rgb(251 173 24 / 60%);
+      animation: initial-dot-bounce 700ms ease-in-out infinite;
+    }
+    #initial-loader span:nth-child(2) { animation-delay: 90ms; }
+    #initial-loader span:nth-child(3) { animation-delay: 180ms; }
+    #initial-loader span:nth-child(4) { animation-delay: 270ms; }
+    @keyframes initial-dot-bounce {
+      0%, 100% { transform: translateY(0) scale(.75); opacity: .45; }
+      45% { transform: translateY(-7px) scale(1); opacity: 1; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #initial-loader span { animation: none; }
+    }
+  </style>
 </head>
 
 <body>
-  <div id="root"></div>
+  <div id="root">
+    <div id="initial-loader" role="status" aria-label="Loading page">
+      <span></span><span></span><span></span><span></span>
+    </div>
+  </div>
   <script type="module" src="/src/main.tsx"></script>
 </body>
 

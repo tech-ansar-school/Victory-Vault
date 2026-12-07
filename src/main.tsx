@@ -11,3 +11,8 @@ createRoot(document.getElementById("root")!).render(
     <RouterProvider router={router} />
   </StrictMode>,
 );
+
+// Remove the static refresh loader after the first browser paint.
+requestAnimationFrame(() => {
+  requestAnimationFrame(() => document.getElementById("initial-loader")?.remove());
+});

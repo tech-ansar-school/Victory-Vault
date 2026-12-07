@@ -7,6 +7,7 @@ import {
   useRouterState,
 } from "@tanstack/react-router";
 import { IconContext } from "@phosphor-icons/react";
+import { useEffect, useState } from "react";
 import { SiteNav, SiteFooter } from "@/components/site-nav";
 import { Toaster } from "@/components/ui/sonner";
 
@@ -67,6 +68,28 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   );
 }
 
+function RouteTransition() {
+  const path = useRouterState({ select: (r) => r.location.pathname });
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    setVisible(true);
+    const timeout = window.setTimeout(() => setVisible(false), 420);
+    return () => window.clearTimeout(timeout);
+  }, [path]);
+
+  if (!visible) return null;
+
+  return (
+    <div className="route-transition" role="status" aria-label="Loading page">
+      <span className="route-transition__dot" />
+      <span className="route-transition__dot" />
+      <span className="route-transition__dot" />
+      <span className="route-transition__dot" />
+    </div>
+  );
+}
+
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   component: RootComponent,
   notFoundComponent: NotFoundComponent,
@@ -92,6 +115,7 @@ function RootComponent() {
             <SiteFooter />
           </>
         )}
+        <RouteTransition />
         <Toaster position="top-center" richColors />
       </IconContext.Provider>
     </QueryClientProvider>
