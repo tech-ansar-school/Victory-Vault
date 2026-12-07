@@ -8,8 +8,7 @@ import {
 } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { SmartImage } from "@/components/ui/smart-image";
-import { storage } from "@/lib/firebase";
-import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
+import { uploadMedia } from "@/lib/storage";
 import { compressImage } from "@/lib/image-utils";
 import { toast } from "sonner";
 import {
@@ -78,27 +77,14 @@ export function ImageUpload({
       });
       fallbackBase64 = await base64Promise;
 
-      // Step 2: Upload to Firebase Storage
-      if (!storage) {
-        setErrorModal({
-          open: true,
-          title: "Cloud storage not set up",
-          message:
-            "Image cloud storage is not configured yet. You can save the optimized image directly instead.",
-          fallbackDataUrl: fallbackBase64 || undefined,
-        });
-        return;
-      }
+      // Step 2: Upload to Supabase Storage and use its public URL
       setBusyMessage("Uploading to cloud storage...");
-      const filename = `images/${Date.now()}_${f.name.replace(/[^a-zA-Z0-9.-]/g, "_")}`;
-      const storageRef = ref(storage, filename);
-
-      await uploadBytes(storageRef, compressedBlob, {
-        contentType: compressedBlob.type || "image/jpeg",
-      });
-
-      // Step 3: Get public URL
-      const url = await getDownloadURL(storageRef);
+      const url = await uploadMedia(
+        compressedBlob,
+        "images",
+        f.name,
+        compressedBlob.type || "image/jpeg",
+      );
       onChange(url);
 
       const origMB = (f.size / (1024 * 1024)).toFixed(1);

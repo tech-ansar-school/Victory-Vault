@@ -2,7 +2,7 @@
 
 Student achievement and research portal for Ansar School: awards, Star of the Month, research papers, and an admin panel.
 
-Built with React 19, Vite, TanStack Router, Tailwind CSS, and Supabase (database + login).
+Built with React 19, Vite, TanStack Router, Tailwind CSS, and Supabase (database, login, and file storage).
 
 ## Setup
 
@@ -18,7 +18,6 @@ npm run dev                  # http://localhost:8080
 | --- | --- |
 | `VITE_SUPABASE_URL` | Supabase → Project Settings → API → Project URL |
 | `VITE_SUPABASE_ANON_KEY` | Supabase → Project Settings → API → `anon` public key |
-| `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_STORAGE_BUCKET`, `VITE_FIREBASE_API_KEY` | Optional. Firebase → Project settings → Your apps. Leave empty to store uploaded images in the database instead. |
 
 Never commit `.env.local`, and never put the Supabase `service_role` key in this app.
 
@@ -32,7 +31,7 @@ npm run build     # outputs static files to dist/
 
 ## Database
 
-The live schema already exists in Supabase. The SQL files in `docs/` are the history of how it was built; `docs/SECURE_ADMIN_POLICIES.sql` is the current access-control setup and is safe to re-run.
+The live schema already exists in Supabase. The SQL files in `docs/` are the history of how it was built; `docs/SECURE_ADMIN_POLICIES.sql` (access control) and `docs/STORAGE_SETUP.sql` (the `media` storage bucket for photos and PDFs) are the current setup and are safe to re-run.
 
 Access rules:
 - The public can read awards, students, stars, and approved research, and can submit research papers.

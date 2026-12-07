@@ -1,7 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { uploadMedia } from "@/lib/storage";
 import { useMemo, useState } from "react";
 import { BookOpen, DownloadSimple, Plus, FileText, ArrowRight } from "@phosphor-icons/react";
-import { useStore, paperActions, SUBJECTS, readFileAsDataUrl, useIsLoading } from "@/lib/store";
+import { useStore, paperActions, SUBJECTS, useIsLoading } from "@/lib/store";
 import { RowSkeletonStack } from "@/components/ui/skeleton";
 import {
   Dialog,
@@ -204,8 +205,23 @@ function ResearchPage() {
                   onChange={async (e) => {
                     const f = e.target.files?.[0];
                     if (!f) return;
-                    const url = await readFileAsDataUrl(f);
-                    setDraft({ ...draft, fileUrl: url });
+                    if (f.size > 25 * 1024 * 1024) {
+                      toast.error("PDF is too large (max 25 MB).");
+                      e.target.value = "";
+                      return;
+                    }
+                    const pending = toast.loading("Uploading PDF...");
+                    try {
+                      const url = await uploadMedia(f, "submissions", f.name, "application/pdf");
+                      setDraft((d) => ({ ...d, fileUrl: url }));
+                      toast.success("PDF uploaded", { id: pending });
+                    } catch (err) {
+                      e.target.value = "";
+                      toast.error(
+                        `PDF upload failed: ${err instanceof Error ? err.message : "unknown error"}`,
+                        { id: pending },
+                      );
+                    }
                   }}
                   className="block w-full text-sm file:mr-3 file:rounded-xl file:border file:border-input file:bg-secondary file:px-4 file:py-2 file:text-sm file:font-semibold hover:file:bg-secondary/80"
                 />

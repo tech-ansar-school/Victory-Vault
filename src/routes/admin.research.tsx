@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { uploadMedia } from "@/lib/storage";
 import { toast } from "sonner";
 import { useState, useMemo } from "react";
 import {
@@ -21,7 +22,6 @@ import {
   SUBJECTS,
   type Paper,
   type PaperStatus,
-  readFileAsDataUrl,
   useIsLoading,
 } from "@/lib/store";
 import { Button } from "@/components/ui/button";
@@ -280,8 +280,23 @@ function ResearchAdmin() {
                   onChange={async (e) => {
                     const f = e.target.files?.[0];
                     if (!f) return;
-                    const url = await readFileAsDataUrl(f);
-                    setDraft({ ...draft, fileUrl: url });
+                    if (f.size > 25 * 1024 * 1024) {
+                      toast.error("PDF is too large (max 25 MB).");
+                      e.target.value = "";
+                      return;
+                    }
+                    const pending = toast.loading("Uploading PDF...");
+                    try {
+                      const url = await uploadMedia(f, "papers", f.name, "application/pdf");
+                      setDraft((d) => ({ ...d, fileUrl: url }));
+                      toast.success("PDF uploaded", { id: pending });
+                    } catch (err) {
+                      e.target.value = "";
+                      toast.error(
+                        `PDF upload failed: ${err instanceof Error ? err.message : "unknown error"}`,
+                        { id: pending },
+                      );
+                    }
                   }}
                   className="block w-full text-sm file:mr-3 file:rounded-md file:border file:border-input file:bg-secondary file:px-4 file:py-2 file:text-sm file:font-medium hover:file:bg-secondary/80"
                 />
